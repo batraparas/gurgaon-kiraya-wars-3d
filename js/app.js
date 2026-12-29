@@ -8,7 +8,7 @@ import {
 } from './worldData.js';
 import { GurgaonWorld3D } from './scene3d.js';
 import { sfx } from './sound.js';
-import { tts } from './tts.js';
+import { tts } from './tts.js?v=2';
 
 const $ = (id) => document.getElementById(id);
 
@@ -301,9 +301,42 @@ function setHudPromptsHidden(hidden) {
 }
 
 function openDialog(loc) {
-  const modeData = INTERACTIONS[state.mode] || {};
-  const raw = modeData[loc.id];
-  const data = typeof raw === 'function' ? raw(state) : raw;
+  let data;
+  if (loc.kind === 'ped') {
+    const pVoice = loc.npc.voice || 'male';
+    const isFemale = pVoice === 'female' || pVoice === 'aunty';
+    data = {
+      badge: loc.npc.role,
+      title: `${loc.npc.name} (${loc.npc.role})`,
+      voice: pVoice,
+      greeting: loc.backstory,
+      greetingAudio: loc.id,
+      options: [
+        {
+          icon: '🤝',
+          text: 'Haan bhai, sahi baat!',
+          playerLine: 'Haan bhai, Gurgaon mein yahi chal raha hai!',
+          playerAudio: 'ped_p_agree',
+          reply: 'Bilkul! Chai pe milte hain kabhi!',
+          replyAudio: isFemale ? 'ped_r_agree_f' : 'ped_r_agree',
+          effects: state.mode === 'tenant' ? { sanity: 4 } : { rating: 3 },
+        },
+        {
+          icon: '📸',
+          text: 'Insider tip maango',
+          playerLine: 'Yahan koi secret tip hai kya?',
+          playerAudio: 'ped_p_tip',
+          reply: 'U-Block ke 4th floor pe mat jaana bina video banaye!',
+          replyAudio: isFemale ? 'ped_r_tip_f' : 'ped_r_tip',
+          effects: state.mode === 'tenant' ? { saboot: 5 } : { contacts: 5 },
+        },
+      ],
+    };
+  } else {
+    const modeData = INTERACTIONS[state.mode] || {};
+    const raw = modeData[loc.id];
+    data = typeof raw === 'function' ? raw(state) : raw;
+  }
   if (!data) return;
 
   state.activeLoc = loc;
@@ -515,6 +548,7 @@ function showEnding(endingId) {
 }
 
 function startMode(mode) {
+  tts.unlock();
   closeDialog();
   els.toastStack.innerHTML = '';
   state.mode = mode;
@@ -557,7 +591,13 @@ world.onInteract = (loc) => {
   if (els.dialogBackdrop.classList.contains('hidden')) openDialog(loc);
 };
 
-world.onMove = () => drawMinimap();
+let _lastMmAt = 0;
+world.onMove = () => {
+  const now = performance.now();
+  if (now - _lastMmAt < 90) return;
+  _lastMmAt = now;
+  drawMinimap();
+};
 world.onRandomEvent = (evt) => {
   if (evt.type === 'police') sfx.siren();
   toast(evt.text, evt.type === 'fight' ? 'bad' : 'good');
@@ -583,6 +623,7 @@ els.btnVoice.addEventListener('click', () => {
   toast(on ? 'Voice TTS ON 🗣️' : 'Voice TTS OFF', on ? 'good' : '');
 });
 els.btnSpeakReplay.addEventListener('click', () => {
+  tts.unlock();
   if (state.lastSeq.length) playClips(state.lastSeq);
 });
 els.btnHome.addEventListener('click', () => {
