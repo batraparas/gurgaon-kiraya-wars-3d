@@ -1148,25 +1148,62 @@ export class GurgaonWorld3D {
     return false;
   }
 
-  collides(x, z, r = 0.65) {
-    if (this.collidesStatic(x, z, r)) return true;
-    // NPCs
-    for (const npc of this.npcs) {
-      if (Math.hypot(x - npc.position.x, z - npc.position.z) < r + 0.58) return true;
-    }
-    // Cows
-    for (const cow of this.cows) {
-      if (Math.hypot(x - cow.position.x, z - cow.position.z) < r + 1.05) return true;
-    }
-    // Moving vehicles
-    for (const v of this.vehicles) {
-      if (Math.hypot(x - v.position.x, z - v.position.z) < r + (v.userData.r || 1.4)) return true;
-    }
-    // Pedestrians
+  collides(x, z, r = 0.62) {
+    // Hard-block only static world geometry so dynamic NPCs/cows can never trap the player
+    return this.collidesStatic(x, z, r);
+  }
+
+  pushPlayerOutOfDynamics() {
+    const px = this.player.position.x;
+    const pz = this.player.position.z;
+    let outX = 0;
+    let outZ = 0;
+
+    const addPush = (ox, oz, minDist, weight = 0.5) => {
+      const dx = px - ox;
+      const dz = pz - oz;
+      const d = Math.hypot(dx, dz);
+      if (d < minDist) {
+        const nx = d > 0.001 ? dx / d : 1;
+        const nz = d > 0.001 ? dz / d : 0;
+        const overlap = (minDist - d) * weight;
+        outX += nx * overlap;
+        outZ += nz * overlap;
+      }
+    };
+
+    for (const npc of this.npcs) addPush(npc.position.x, npc.position.z, 1.05, 0.6);
+    for (const cow of this.cows) addPush(cow.position.x, cow.position.z, 1.55, 0.55);
     for (const ped of this.peds) {
-      if (Math.hypot(x - ped.position.x, z - ped.position.z) < r + 0.52) return true;
+      const dx = ped.position.x - px;
+      const dz = ped.position.z - pz;
+      const d = Math.hypot(dx, dz);
+      const minDist = 0.98;
+      if (d < minDist) {
+        const nx = d > 0.001 ? dx / d : 0;
+        const nz = d > 0.001 ? dz / d : 1;
+        const overlap = (minDist - d) * 0.5;
+        // Gently nudge pedestrian aside too so two NPCs never sandwich the player
+        const npx = ped.position.x + nx * overlap;
+        const npz = ped.position.z + nz * overlap;
+        if (!this.collidesStatic(npx, npz, 0.52)) {
+          ped.position.x = npx;
+          ped.position.z = npz;
+        }
+        outX -= nx * overlap * 0.35;
+        outZ -= nz * overlap * 0.35;
+      }
     }
-    return false;
+    for (const v of this.vehicles) {
+      addPush(v.position.x, v.position.z, 0.62 + (v.userData.r || 1.4), 0.7);
+    }
+
+    if (outX !== 0 || outZ !== 0) {
+      const tx = px + outX;
+      const tz = pz + outZ;
+      if (!this.collidesStatic(tx, pz, 0.62)) this.player.position.x = tx;
+      if (!this.collidesStatic(this.player.position.x, tz, 0.62)) this.player.position.z = tz;
+    }
   }
 
   isVehicleBlocked(v) {
@@ -1449,6 +1486,7 @@ export class GurgaonWorld3D {
         const dz = this.vel.z * dt;
         if (!this.collides(this.player.position.x + dx, this.player.position.z)) this.player.position.x += dx;
         if (!this.collides(this.player.position.x, this.player.position.z + dz)) this.player.position.z += dz;
+        this.pushPlayerOutOfDynamics();
 
         // Smooth GTA turn toward velocity
         const desiredYaw = Math.atan2(this.vel.x, this.vel.z);
