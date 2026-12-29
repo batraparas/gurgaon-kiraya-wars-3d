@@ -1,0 +1,732 @@
+[
+  {
+    "id": "g_tenant_sharma_office",
+    "voice": "uncle",
+    "text_hi": "आओ बेटा, एकदम साउथ दिल्ली वाइब वन आर के है, बस खिड़की पड़ोसी के किचन में खुलती है।"
+  },
+  {
+    "id": "p_tenant_sharma_office_1",
+    "voice": "player_tenant",
+    "text_hi": "अंकल, एक महीने की ब्रोकरेज ज़्यादा है, कुछ कम करो ना!"
+  },
+  {
+    "id": "r_tenant_sharma_office_1",
+    "voice": "uncle",
+    "text_hi": "बेटा मार्केट रेट यही है, चलो बताओ कितना दे सकते हो?"
+  },
+  {
+    "id": "p_tenant_sharma_office_2",
+    "voice": "player_tenant",
+    "text_hi": "अंकल, ज़ीरो ब्रोकरेज के आगे ये स्टार क्यों लगा है?"
+  },
+  {
+    "id": "r_tenant_sharma_office_2",
+    "voice": "uncle",
+    "text_hi": "ज़ीरो ब्रोकरेज के आगे छोटा स्टार नहीं दिखा क्या बेटा? रिकॉर्ड मत करना!"
+  },
+  {
+    "id": "p_tenant_sharma_office_3",
+    "voice": "player_tenant",
+    "text_hi": "अंकल, आपका विज़िटिंग कार्ड देना ज़रा, नंबर सेव करना है।"
+  },
+  {
+    "id": "r_tenant_sharma_office_3",
+    "voice": "uncle",
+    "text_hi": "कार्ड के पीछे बिट्टू सेठ एस्टेट्स लिखा है, दोनों एक ही थाली के हैं!"
+  },
+  {
+    "id": "n_tenant_sharma_office_1",
+    "voice": "uncle",
+    "text_hi": "चाबी पकड़, पर पेंटिंग और गीज़र का बिल अलग से कटेगा!"
+  },
+  {
+    "id": "n_tenant_sharma_office_2",
+    "voice": "uncle",
+    "text_hi": "चौथे फ्लोर बिना लिफ्ट की चाबी ले जा, जिम का खर्चा बच गया!"
+  },
+  {
+    "id": "n_tenant_sharma_office_3",
+    "voice": "uncle",
+    "text_hi": "फुल ब्रोकरेज जमा, अब कल से मेरा फोन अनरीचेबल मिलेगा बेटा!"
+  },
+  {
+    "id": "g_tenant_ublock_1rk",
+    "voice": "female",
+    "text_hi": "वेलकम टू यू-ब्लॉक! लिफ्ट खराब है, गीज़र डेड है, और पंखा हेलीकॉप्टर की आवाज़ करता है।"
+  },
+  {
+    "id": "p_tenant_ublock_1rk_1",
+    "voice": "player_tenant",
+    "text_hi": "रिया, पहले दिन ही हर कोने का वीडियो बना लूँ क्या?"
+  },
+  {
+    "id": "r_tenant_ublock_1rk_1",
+    "voice": "female",
+    "text_hi": "स्मार्ट मूव! टाइमस्टैम्प के साथ वीडियो रख, वरना शर्मा जी तेरा डिपॉज़िट खा जाएंगे।"
+  },
+  {
+    "id": "p_tenant_ublock_1rk_2",
+    "voice": "player_tenant",
+    "text_hi": "यहाँ का बिजली बिल और पानी का सीन क्या है?"
+  },
+  {
+    "id": "r_tenant_ublock_1rk_2",
+    "voice": "female",
+    "text_hi": "ए सी मत चलाना, इनका सब-मीटर फॉर्मूला वन की स्पीड से भागता है भाई!"
+  },
+  {
+    "id": "p_tenant_ublock_1rk_3",
+    "voice": "player_tenant",
+    "text_hi": "यार, ये गीज़र तो उन्नीस सौ पचानवे का लग रहा है!"
+  },
+  {
+    "id": "r_tenant_ublock_1rk_3",
+    "voice": "female",
+    "text_hi": "अरे भाई, गीज़र तो लास्ट जनम में ही खत्म था! बिल पक्का रखना।"
+  },
+  {
+    "id": "g_tenant_gupta_chai",
+    "voice": "child",
+    "text_hi": "ओए भैया, शक्ल देख के लग रहा है यू-ब्लॉक के ब्रोकर ने लंबा काटा है!"
+  },
+  {
+    "id": "p_tenant_gupta_chai_1",
+    "voice": "player_tenant",
+    "text_hi": "छोटू एक कड़क कटिंग चाय दे, और सच बता।"
+  },
+  {
+    "id": "r_tenant_gupta_chai_1",
+    "voice": "child",
+    "text_hi": "अदरक कटिंग पी, और ये ले शर्मा जी के स्कैम का वायरल व्हाट्सएप फॉरवर्ड!"
+  },
+  {
+    "id": "p_tenant_gupta_chai_2",
+    "voice": "player_tenant",
+    "text_hi": "यहाँ रोज़ शाम शर्मा जी और बिट्टू क्या खिचड़ी पकाते हैं?"
+  },
+  {
+    "id": "r_tenant_gupta_chai_2",
+    "voice": "child",
+    "text_hi": "अंकल रोज़ शाम यहाँ आके बोलते हैं कनाडा का नेटवर्क स्लो है! सब मिले हैं!"
+  },
+  {
+    "id": "p_tenant_gupta_chai_3",
+    "voice": "player_tenant",
+    "text_hi": "एक बन-मस्का भी लगा दे भाई, दिमाग ठंडा करना है।"
+  },
+  {
+    "id": "r_tenant_gupta_chai_3",
+    "voice": "child",
+    "text_hi": "फुल बटर मारा है भैया, अब जाओ दलाल की क्लास लगाओ!"
+  },
+  {
+    "id": "g_tenant_rajesh_momos",
+    "voice": "male",
+    "text_hi": "भाई तू भी शर्मा जी के जाल में फंसा क्या? बिना वीडियो के मत घुसना!"
+  },
+  {
+    "id": "p_tenant_rajesh_momos_1",
+    "voice": "player_tenant",
+    "text_hi": "भाई तेरा डिपॉज़िट कैसे काटा? कोई प्रूफ हो तो भेज।"
+  },
+  {
+    "id": "r_tenant_rajesh_momos_1",
+    "voice": "male",
+    "text_hi": "मेरी अठारह हज़ार सिक्योरिटी पेंट के नाम पे खा गए, ये ले सारे स्क्रीनशॉट्स!"
+  },
+  {
+    "id": "p_tenant_rajesh_momos_2",
+    "voice": "player_tenant",
+    "text_hi": "एक प्लेट स्टीम मोमोज़ और एक्स्ट्रा लाल चटनी लगवा भाई।"
+  },
+  {
+    "id": "r_tenant_rajesh_momos_2",
+    "voice": "male",
+    "text_hi": "लाल चटनी से आँखों में पानी आया, पर गुड़गांव का स्ट्रेस बाहर निकल गया!"
+  },
+  {
+    "id": "p_tenant_rajesh_momos_3",
+    "voice": "player_tenant",
+    "text_hi": "दोनों मिलके ट्विटर पे इनका स्कैम वायरल करें क्या?"
+  },
+  {
+    "id": "r_tenant_rajesh_momos_3",
+    "voice": "male",
+    "text_hi": "हैशटैग गुड़गांव रेंट माफिया रेडी रख, बिट्टू सेठ नौटंकी करे तो सीधा टैग करेंगे!"
+  },
+  {
+    "id": "g_tenant_chacha_panwadi",
+    "voice": "uncle",
+    "text_hi": "बेटा स्टैम्प पेपर लगवा लो, वरना मालिक बोलेगा रेंट एग्रीमेंट तो बस मज़ाक था!"
+  },
+  {
+    "id": "p_tenant_chacha_panwadi_1",
+    "voice": "player_tenant",
+    "text_hi": "चाचा, बिट्टू सेठ के नाम एक पक्का लीगल नोटिस बनाओ।"
+  },
+  {
+    "id": "r_tenant_chacha_panwadi_1",
+    "voice": "uncle",
+    "text_hi": "सेक्शन एक सौ छह नोटिस पे स्टैम्प ठोक दिया, अब बिट्टू सेठ की हवा टाइट होगी!"
+  },
+  {
+    "id": "p_tenant_chacha_panwadi_2",
+    "voice": "player_tenant",
+    "text_hi": "एक मीठा पान देना चाचा, थोड़ा गला सूखा पड़ गया।"
+  },
+  {
+    "id": "r_tenant_chacha_panwadi_2",
+    "voice": "uncle",
+    "text_hi": "गुलकंद और इलायची खाओ बेटा, गुड़गांव के धोखे पचाने की शक्ति मिलेगी!"
+  },
+  {
+    "id": "p_tenant_chacha_panwadi_3",
+    "voice": "player_tenant",
+    "text_hi": "ये व्हाट्सएप वाला सस्ता लीगल टेम्पलेट काम करेगा क्या?"
+  },
+  {
+    "id": "r_tenant_chacha_panwadi_3",
+    "voice": "uncle",
+    "text_hi": "नकली धमकी छोड़, असली स्टैम्प पेपर देख के ही बिट्टू सेठ का बी पी बढ़ जाएगा!"
+  },
+  {
+    "id": "g_tenant_royal_pg",
+    "voice": "female",
+    "text_hi": "लड़कियों से बात बंद, दस बजे कर्फ्यू, और आज भी डिनर में लौकी ही है!"
+  },
+  {
+    "id": "p_tenant_royal_pg_1",
+    "voice": "player_tenant",
+    "text_hi": "मैम, दो कमरों का ए सी एक ही मीटर पे क्यों?"
+  },
+  {
+    "id": "r_tenant_royal_pg_1",
+    "voice": "female",
+    "text_hi": "ओए फोटो डिलीट कर! हाँ दो कमरों का बिल एक पे डाला तो क्या हुआ?"
+  },
+  {
+    "id": "p_tenant_royal_pg_2",
+    "voice": "player_tenant",
+    "text_hi": "मैम गरम समोसा लाया हूँ, थोड़ा कर्फ्यू ढीला कर दो।"
+  },
+  {
+    "id": "r_tenant_royal_pg_2",
+    "voice": "female",
+    "text_hi": "समोसा मस्त था, चलो ग्यारह बजे तक पीछे वाले गेट से चुपचाप आ जाना।"
+  },
+  {
+    "id": "p_tenant_royal_pg_3",
+    "voice": "player_tenant",
+    "text_hi": "रोज़ लौकी और दस बजे ताला? मैं चला यहाँ से!"
+  },
+  {
+    "id": "r_tenant_royal_pg_3",
+    "voice": "female",
+    "text_hi": "इससे अच्छा वन आर के में मैगी बना लूँ, रोज़ लौकी खा के ज़िंदा कौन रहेगा!"
+  },
+  {
+    "id": "g_tenant_aunty_gate",
+    "voice": "aunty",
+    "text_hi": "एक्सक्यूज़ मी! बैचलर्स यहाँ रात को मैगी बनाते हैं और स्विगी मंगवाते हैं, एंट्री नहीं!"
+  },
+  {
+    "id": "p_tenant_aunty_gate_1",
+    "voice": "player_tenant",
+    "text_hi": "आंटी जी, दो हज़ार सोसाइटी फंड लेके गेट खोल दो।"
+  },
+  {
+    "id": "r_tenant_aunty_gate_1",
+    "voice": "aunty",
+    "text_hi": "पैसे मिल गए, अब तुम संस्कारी लगते हो! वॉचमैन, इनका ब्लिंकिट आने देना।"
+  },
+  {
+    "id": "p_tenant_aunty_gate_2",
+    "voice": "player_tenant",
+    "text_hi": "आंटी जी, आप तो बिल्कुल मेरी मासी जैसी लगती हो!"
+  },
+  {
+    "id": "r_tenant_aunty_gate_2",
+    "voice": "aunty",
+    "text_hi": "हाय सच में? चलो अंदर जाओ, पर बिट्टू सेठ बहुत चालू है, संभल के!"
+  },
+  {
+    "id": "p_tenant_aunty_gate_3",
+    "voice": "player_tenant",
+    "text_hi": "ये नो बैचलर्स बोर्ड तो ट्विटर पे मस्त चलेगा आंटी!"
+  },
+  {
+    "id": "r_tenant_aunty_gate_3",
+    "voice": "aunty",
+    "text_hi": "आंटी जी चप्पल उठाती उससे पहले ही वायरल नोटिस की फोटो क्लिक हो गई!"
+  },
+  {
+    "id": "g_tenant_rocky_gym",
+    "voice": "male",
+    "text_hi": "राम-राम छोटे! प्रोटीन लेना है या किसी ब्रोकर का भूत स्कॉर्पियो से उतारना है?"
+  },
+  {
+    "id": "p_tenant_rocky_gym_1",
+    "voice": "player_tenant",
+    "text_hi": "रॉकी भाई, एक कड़क व्हे शेक पिलाओ, दिमाग हिल गया।"
+  },
+  {
+    "id": "r_tenant_rocky_gym_1",
+    "voice": "male",
+    "text_hi": "पी ले छोटे, बिट्टू सेठ तो मेरा पुराना उधार भी खा के बैठा है!"
+  },
+  {
+    "id": "p_tenant_rocky_gym_2",
+    "voice": "player_tenant",
+    "text_hi": "भाई, बिट्टू सेठ डिपॉज़िट दबा रहा है, एक फोन घुमाओ!"
+  },
+  {
+    "id": "r_tenant_rocky_gym_2",
+    "voice": "male",
+    "text_hi": "बिट्टू भाई, छोटे का डिपॉज़िट शाम तक वापस कर, वरना जिम के लौंडे आएंगे!"
+  },
+  {
+    "id": "p_tenant_rocky_gym_3",
+    "voice": "player_tenant",
+    "text_hi": "लाओ भाई, आज गुस्से में सौ किलो उठा ही दूँ!"
+  },
+  {
+    "id": "r_tenant_rocky_gym_3",
+    "voice": "male",
+    "text_hi": "कमर ने कर्र्रक बोला और पूरा जिम हंस पड़ा, बिना बोले बाहर निकल आए!"
+  },
+  {
+    "id": "g_tenant_dlf_thana",
+    "voice": "male",
+    "text_hi": "फिर वन आर के का रोना ले आए? सबूत दिखाओ या सीधा चाय-पानी से मामला निपटाएं?"
+  },
+  {
+    "id": "p_tenant_dlf_thana_1",
+    "voice": "player_tenant",
+    "text_hi": "सर, वीडियो, चैट और स्टैम्प नोटिस सब है, एफ आई आर लिखो!"
+  },
+  {
+    "id": "r_tenant_dlf_thana_1",
+    "voice": "male",
+    "text_hi": "सॉलिड प्रूफ है भाई! बिट्टू को मेरा नाम बोल, एक रुपया नहीं काट पाएगा!"
+  },
+  {
+    "id": "p_tenant_dlf_thana_2",
+    "voice": "player_tenant",
+    "text_hi": "सर पंद्रह सौ चाय-पानी रखो, बस मेरा डिपॉज़िट दिलवा दो।"
+  },
+  {
+    "id": "r_tenant_dlf_thana_2",
+    "voice": "male",
+    "text_hi": "ओए बिट्टू, आधा डिपॉज़िट अभी वापस कर और मामला यहीं ठंडा कर!"
+  },
+  {
+    "id": "p_tenant_dlf_thana_3",
+    "voice": "player_tenant",
+    "text_hi": "कम से कम एक जी डी डायरी एंट्री तो कर दो सर।"
+  },
+  {
+    "id": "r_tenant_dlf_thana_3",
+    "voice": "male",
+    "text_hi": "डायरी नंबर ले जा, अब बिट्टू को बोलना पुलिस रिकॉर्ड में नाम चढ़ गया!"
+  },
+  {
+    "id": "g_tenant_bittu_villa",
+    "voice": "uncle",
+    "text_hi": "ओए किराएदार, यहाँ कैसे? मैं तो कनाडा में हूँ... अरे ये मेरा डुप्लीकेट नहीं है!"
+  },
+  {
+    "id": "p_tenant_bittu_villa_1",
+    "voice": "player_tenant",
+    "text_hi": "बिट्टू सेठ, कैमरा ऑन है, पूरा अठारह हज़ार वापस करो!"
+  },
+  {
+    "id": "r_tenant_bittu_villa_1",
+    "voice": "uncle",
+    "text_hi": "भाई कैमरा बंद कर! पूरा अठारह हज़ार जी पे कर रहा हूँ, बस ट्वीट मत करना!"
+  },
+  {
+    "id": "p_tenant_bittu_villa_2",
+    "voice": "player_tenant",
+    "text_hi": "अंकल हाथ जोड़ता हूँ, मेरा सिक्योरिटी डिपॉज़िट वापस कर दो।"
+  },
+  {
+    "id": "r_tenant_bittu_villa_2",
+    "voice": "uncle",
+    "text_hi": "बारह हज़ार पेंट, चार हज़ार गीज़र, तीन हज़ार गेट ग्रीसिंग, उल्टा एक हज़ार तू निकाल!"
+  },
+  {
+    "id": "p_tenant_bittu_villa_3",
+    "voice": "player_tenant",
+    "text_hi": "छोड़ो यार, इस शहर में रहना ही बेकार है!"
+  },
+  {
+    "id": "r_tenant_bittu_villa_3",
+    "voice": "uncle",
+    "text_hi": "चलो नोएडा सेक्टर बासठ! बिट्टू पीछे से चिल्लाया, अगली बार टू बी एच के लेना बेटा!"
+  },
+  {
+    "id": "g_dealer_sharma_office",
+    "voice": "male",
+    "text_hi": "बॉस! साइबर हब के तीन फ्रेशर्स फ्लैट ढूंढ रहे हैं, आज का डबल-डिप प्लान क्या है?"
+  },
+  {
+    "id": "p_dealer_sharma_office_1",
+    "voice": "player_dealer",
+    "text_hi": "पप्पू, ज़ीरो के आगे छोटा सा स्टार चिपका दे बैनर पे।"
+  },
+  {
+    "id": "r_dealer_sharma_office_1",
+    "voice": "male",
+    "text_hi": "दो पिक्सल का स्टार चिपका दिया! अब बकरे खुद आएंगे और बाद में रोएंगे।"
+  },
+  {
+    "id": "p_dealer_sharma_office_2",
+    "voice": "player_dealer",
+    "text_hi": "चूना लगवा के छह हज़ार चार सौ का पेंटिंग बिल तैयार रखना।"
+  },
+  {
+    "id": "r_dealer_sharma_office_2",
+    "voice": "male",
+    "text_hi": "चार सौ का चूना और छह हज़ार चार सौ का बिल! बॉस आपका टैलेंट अलग ही लेवल है!"
+  },
+  {
+    "id": "p_dealer_sharma_office_3",
+    "voice": "player_dealer",
+    "text_hi": "सारे पुराने क्लाइंट्स को मीठा दिवाली एस एम एस ब्लास्ट मार दे।"
+  },
+  {
+    "id": "r_dealer_sharma_office_3",
+    "voice": "male",
+    "text_hi": "पांच सौ के एस एम एस से चार बकरे बोले शर्मा जी बड़े जेनुइन आदमी हैं!"
+  },
+  {
+    "id": "g_dealer_ublock_1rk",
+    "voice": "male",
+    "text_hi": "सर लिफ्ट कब चलेगी? नेटवर्क भी नहीं है... पर बताओ ब्रोकरेज कितनी होगी?"
+  },
+  {
+    "id": "p_dealer_ublock_1rk_1",
+    "voice": "player_dealer",
+    "text_hi": "बेटा साउथ दिल्ली वाइब है, बता कितना ब्रोकरेज निकालेगा?"
+  },
+  {
+    "id": "r_dealer_ublock_1rk_1",
+    "voice": "male",
+    "text_hi": "सर आप ही बोलिए, सैलरी अभी आई है, बस हाथ हल्का रखना!"
+  },
+  {
+    "id": "p_dealer_ublock_1rk_2",
+    "voice": "player_dealer",
+    "text_hi": "अरे लिफ्ट का सामान जर्मनी से आ रहा है, परसों चलेगी।"
+  },
+  {
+    "id": "r_dealer_ublock_1rk_2",
+    "voice": "male",
+    "text_hi": "दो हज़ार उन्नीस से बोल रहे हो कल लिफ्ट लगेगी, और कबीर चार हज़ार टोकन दे गया!"
+  },
+  {
+    "id": "p_dealer_ublock_1rk_3",
+    "voice": "player_dealer",
+    "text_hi": "सब-मीटर की सेटिंग डेढ़ गुना कर दे, ए सी का मज़ा आएगा।"
+  },
+  {
+    "id": "r_dealer_ublock_1rk_3",
+    "voice": "male",
+    "text_hi": "मीटर स्पीड डेढ़ गुना सेट! अब ए सी चले या पंखा, पैसा सीधा बरसेगा बॉस!"
+  },
+  {
+    "id": "n_dealer_ublock_1rk_1",
+    "voice": "male",
+    "text_hi": "कबीर ने तुरंत यू पी आई किया और फाइव स्टार रिव्यू भी ठोक दिया! कम पर क्लीन कमाई।"
+  },
+  {
+    "id": "n_dealer_ublock_1rk_2",
+    "voice": "male",
+    "text_hi": "सोलह हज़ार सीधा गल्ले में! वाई-फाई कल लगेगा बोल के मस्त गोली दे दी।"
+  },
+  {
+    "id": "n_dealer_ublock_1rk_3",
+    "voice": "male",
+    "text_hi": "वी आई पी की फीस जोड़ के चौबीस हज़ार वसूल लिए, पर कबीर ने रेडिट पोस्ट डाल दी!"
+  },
+  {
+    "id": "g_dealer_gupta_chai",
+    "voice": "child",
+    "text_hi": "नमस्ते अंकल! चेहरे पे चमक है, लगता है किसी फ्रेशर को चौथा फ्लोर चिपका दिया!"
+  },
+  {
+    "id": "p_dealer_gupta_chai_1",
+    "voice": "player_dealer",
+    "text_hi": "ले पांच सौ रख छोटू, हर नया बकरा सीधा मेरे पास भेजना।"
+  },
+  {
+    "id": "r_dealer_gupta_chai_1",
+    "voice": "child",
+    "text_hi": "अब जो भी बैग लेके चाय पिएगा, सीधा शर्मा जी प्रॉपर्टीज़ भेजूंगा बॉस!"
+  },
+  {
+    "id": "p_dealer_gupta_chai_2",
+    "voice": "player_dealer",
+    "text_hi": "यू-ब्लॉक के बारह व्हाट्सएप ग्रुप्स में ज़ीरो ब्रोकरेज फॉरवर्ड डाल।"
+  },
+  {
+    "id": "r_dealer_gupta_chai_2",
+    "voice": "child",
+    "text_hi": "बारह ग्रुप्स में ज़ीरो ब्रोकरेज डाल दिया, दो नए बकरे तुरंत कॉल कर रहे हैं!"
+  },
+  {
+    "id": "p_dealer_gupta_chai_3",
+    "voice": "player_dealer",
+    "text_hi": "एक कटिंग पिला छोटू, आज थाना साइड क्या हवा है?"
+  },
+  {
+    "id": "r_dealer_gupta_chai_3",
+    "voice": "child",
+    "text_hi": "एस आई दहिया आज शाम राउंड पे हैं अंकल, थोड़ा सस्ता वाला मास्क पहन लेना!"
+  },
+  {
+    "id": "g_dealer_rajesh_momos",
+    "voice": "male",
+    "text_hi": "ये शर्मा जी सबसे बड़े स्कैमर हैं! मेरा डिपॉज़िट खा गए, अभी इंस्टा रील बनाता हूँ!"
+  },
+  {
+    "id": "p_dealer_rajesh_momos_1",
+    "voice": "player_dealer",
+    "text_hi": "अरे भाई ले चार हज़ार पकड़, मोमोज़ खा और चिल कर।"
+  },
+  {
+    "id": "r_dealer_rajesh_momos_1",
+    "voice": "male",
+    "text_hi": "ले चार हज़ार और मोमोज़ खा भाई, छोटी बातों पे वायरल मत हो!"
+  },
+  {
+    "id": "p_dealer_rajesh_momos_2",
+    "voice": "player_dealer",
+    "text_hi": "ज़्यादा रील बनाई तो रॉकी पहलवान को भेजूंगा तेरे घर!"
+  },
+  {
+    "id": "r_dealer_rajesh_momos_2",
+    "voice": "male",
+    "text_hi": "डर के पीछे तो हटा, पर चार लोगों ने वीडियो बना ली, बदनामी बढ़ गई!"
+  },
+  {
+    "id": "p_dealer_rajesh_momos_3",
+    "voice": "player_dealer",
+    "text_hi": "ला इधर फोन दे! तेरी इंस्टा रील अभी डिलीट करूँ!"
+  },
+  {
+    "id": "r_dealer_rajesh_momos_3",
+    "voice": "male",
+    "text_hi": "लाइव स्ट्रीम चल गई! गुड़गांव ब्रोकर कॉट ऑन कैमरा, सीधा थाना पहुंच गई बात!"
+  },
+  {
+    "id": "g_dealer_chacha_panwadi",
+    "voice": "uncle",
+    "text_hi": "आ गए शर्मा जी! नया ग्यारह महीने एग्रीमेंट में दो महीने नोटिस और पेंटिंग बोल्ड कर दूँ?"
+  },
+  {
+    "id": "p_dealer_chacha_panwadi_1",
+    "voice": "player_dealer",
+    "text_hi": "चाचा छह पॉइंट फॉन्ट में डाल दो, कीला ठोका तो पांच हज़ार!"
+  },
+  {
+    "id": "r_dealer_chacha_panwadi_1",
+    "voice": "uncle",
+    "text_hi": "छह पॉइंट फॉन्ट में लिख दिया, नेल इन वॉल इक्वल टू पांच हज़ार! लॉयर से भी तेज़ हो!"
+  },
+  {
+    "id": "p_dealer_chacha_panwadi_2",
+    "voice": "player_dealer",
+    "text_hi": "दो मीठा पान लगाओ चाचा, कोई नया लैंडलॉर्ड आया क्या?"
+  },
+  {
+    "id": "r_dealer_chacha_panwadi_2",
+    "voice": "uncle",
+    "text_hi": "ठंडा पान खाओ, और ये लो पड़ोस के लैंडलॉर्ड का नंबर, नया माल है!"
+  },
+  {
+    "id": "p_dealer_chacha_panwadi_3",
+    "voice": "player_dealer",
+    "text_hi": "पंद्रह सौ के ब्लैंक स्टैम्प पेपर्स दे दो, अगला हफ्ता बिज़ी है।"
+  },
+  {
+    "id": "r_dealer_chacha_panwadi_3",
+    "voice": "uncle",
+    "text_hi": "स्टैम्प बंडल रेडी! अगले महीने की सारी डबल-डिप डील्स में काम आएगा।"
+  },
+  {
+    "id": "g_dealer_royal_pg",
+    "voice": "female",
+    "text_hi": "शर्मा जी चार कमरे खाली हैं, लौंडे भेजो, बस लौकी का राज़ मत बताना!"
+  },
+  {
+    "id": "p_dealer_royal_pg_1",
+    "voice": "player_dealer",
+    "text_hi": "दो फ्रेशर्स को फाइव स्टार बफे बोल के भेज रहा हूँ।"
+  },
+  {
+    "id": "r_dealer_royal_pg_1",
+    "voice": "female",
+    "text_hi": "आठ हज़ार कट पकड़ो! फ्रेशर्स को बोल देना यहाँ फाइव स्टार बफे मिलता है!"
+  },
+  {
+    "id": "p_dealer_royal_pg_2",
+    "voice": "player_dealer",
+    "text_hi": "मैम ए सी बिल में मेरा आधा कमीशन फिक्स रखो ना।"
+  },
+  {
+    "id": "r_dealer_royal_pg_2",
+    "voice": "female",
+    "text_hi": "पी जी का बिल अब डबल आएगा और आधा हिस्सा सीधा शर्मा जी के पास!"
+  },
+  {
+    "id": "p_dealer_royal_pg_3",
+    "voice": "player_dealer",
+    "text_hi": "रहने दो मैम, आपकी लौकी से मेरी मार्केट इज़्ज़त घटती है।"
+  },
+  {
+    "id": "r_dealer_royal_pg_3",
+    "voice": "female",
+    "text_hi": "मैम आपकी लौकी से हमारी मार्केट इज़्ज़त खराब होती है, सिर्फ वन आर के चलेगा!"
+  },
+  {
+    "id": "g_dealer_aunty_gate",
+    "voice": "aunty",
+    "text_hi": "शर्मा जी पिछली बार बैचलर को मैरिड बोल के फ्लैट दिलाया था! अब क्या चाहिए?"
+  },
+  {
+    "id": "p_dealer_aunty_gate_1",
+    "voice": "player_dealer",
+    "text_hi": "चड्ढा जी, ये ड्राई फ्रूट डब्बा रख लो, गेट खुला रखना।"
+  },
+  {
+    "id": "r_dealer_aunty_gate_1",
+    "voice": "aunty",
+    "text_hi": "अरे शर्मा जी के क्लाइंट्स तो बड़े सभ्य होते हैं! चाबी ले जाइए।"
+  },
+  {
+    "id": "p_dealer_aunty_gate_2",
+    "voice": "player_dealer",
+    "text_hi": "इस बार एकदम क्लीन एम एन सी कपल लाया हूँ आपके लिए।"
+  },
+  {
+    "id": "r_dealer_aunty_gate_2",
+    "voice": "aunty",
+    "text_hi": "क्लीन कॉर्पोरेट डील! बारह हज़ार ब्रोकरेज बिना किसी आंटी-कलेश के गल्ले में आई।"
+  },
+  {
+    "id": "p_dealer_aunty_gate_3",
+    "voice": "player_dealer",
+    "text_hi": "तीनों सॉफ्टवेयर कज़िन्स हैं आंटी, बिल्कुल शांत, चाबी दे दो!"
+  },
+  {
+    "id": "r_dealer_aunty_gate_3",
+    "voice": "aunty",
+    "text_hi": "सॉफ्टवेयर कज़िन्स बोल के घुसा दिया, पर रात को स्पीकर बजते ही एक सौ बारह आएगी!"
+  },
+  {
+    "id": "g_dealer_rocky_gym",
+    "voice": "male",
+    "text_hi": "शर्मा जी कौनसा किराएदार ज़्यादा बोल रहा है? स्कॉर्पियो घुमानी है या सिर्फ वॉर्निंग दें?"
+  },
+  {
+    "id": "p_dealer_rocky_gym_1",
+    "voice": "player_dealer",
+    "text_hi": "रॉकी भाई चार लड़के भेज दो, एक टेनेंट ज़्यादा उछल रहा।"
+  },
+  {
+    "id": "r_dealer_rocky_gym_1",
+    "voice": "male",
+    "text_hi": "चार बाउंसर रेडी हैं! कोई आवाज़ नहीं उठाएगा, पर थाना थोड़ा अलर्ट हो गया!"
+  },
+  {
+    "id": "p_dealer_rocky_gym_2",
+    "voice": "player_dealer",
+    "text_hi": "तेरे दोस्त वाला वन आर के खाली है क्या? बिना पेपर निपटाते।"
+  },
+  {
+    "id": "r_dealer_rocky_gym_2",
+    "voice": "male",
+    "text_hi": "भाईचारा डील डन! नौ हज़ार सीधा गल्ले में बिना किसी पेपर-वर्क के!"
+  },
+  {
+    "id": "p_dealer_rocky_gym_3",
+    "voice": "player_dealer",
+    "text_hi": "ले रॉकी, तेरे लिए इम्पोर्टेड प्रोटीन डब्बा लाया हूँ।"
+  },
+  {
+    "id": "r_dealer_rocky_gym_3",
+    "voice": "male",
+    "text_hi": "शर्मा जी बड़े यारों के यार हैं, जिम में फुल इज़्ज़त बनी रहेगी!"
+  },
+  {
+    "id": "g_dealer_dlf_thana",
+    "voice": "male",
+    "text_hi": "शर्मा जी बड़े ट्विटर टैग आ रहे हैं! चाय-पानी लाओ या सीधा पार्टनरशिप करें?"
+  },
+  {
+    "id": "p_dealer_dlf_thana_1",
+    "voice": "player_dealer",
+    "text_hi": "दहिया साहब, तीन हज़ार थाना वेलफेयर फंड में जमा कर लो।"
+  },
+  {
+    "id": "r_dealer_dlf_thana_1",
+    "voice": "male",
+    "text_hi": "जाओ शर्मा जी, आज से सारी यू-ब्लॉक कम्प्लेंट्स चाय के कप के नीचे दबेंगी!"
+  },
+  {
+    "id": "p_dealer_dlf_thana_2",
+    "voice": "player_dealer",
+    "text_hi": "दहिया भाई, फिफ्टी-फिफ्टी सेटिंग करते हैं, पूरा फेज़ थ्री अपना!"
+  },
+  {
+    "id": "r_dealer_dlf_thana_2",
+    "voice": "male",
+    "text_hi": "आज से आधी ब्रोकरेज मेरी, और पूरा डी एल एफ फेज़ थ्री तेरा भाई!"
+  },
+  {
+    "id": "p_dealer_dlf_thana_3",
+    "voice": "player_dealer",
+    "text_hi": "सर मैं तो शरीफ दलाल हूँ, बिना रिश्वत काम करता।"
+  },
+  {
+    "id": "r_dealer_dlf_thana_3",
+    "voice": "male",
+    "text_hi": "तू शरीफ दलाल और मैं मिस इंडिया! अगली बार मिठाई लेके आना शर्मा!"
+  },
+  {
+    "id": "g_dealer_bittu_villa",
+    "voice": "uncle",
+    "text_hi": "आजा शेर! साठ हज़ार गल्ला पार हो गया तो काली फॉर्च्यूनर आज ही बुक करें!"
+  },
+  {
+    "id": "p_dealer_bittu_villa_1",
+    "voice": "player_dealer",
+    "text_hi": "बिट्टू भाई, साठ हज़ार पार! काली फॉर्च्यूनर बुक करवाओ आज ही!"
+  },
+  {
+    "id": "r_dealer_bittu_villa_1",
+    "voice": "uncle",
+    "text_hi": "साठ हज़ार से ज़्यादा गल्ला रेडी! कल शोरूम से काली फॉर्च्यूनर निकलेगी, ज़ीरो ब्रोकरेज प्लेट के साथ!"
+  },
+  {
+    "id": "p_dealer_bittu_villa_2",
+    "voice": "player_dealer",
+    "text_hi": "बिट्टू भाई, पिछले महीने का आठ हज़ार हिसाब निकालो पहले।"
+  },
+  {
+    "id": "r_dealer_bittu_villa_2",
+    "voice": "uncle",
+    "text_hi": "ले आठ हज़ार पकड़, अब एक-दो बकरे और काट के साठ हज़ार पूरा कर!"
+  },
+  {
+    "id": "p_dealer_bittu_villa_3",
+    "voice": "player_dealer",
+    "text_hi": "बिट्टू भाई, मार्केट में बोल दो मैं कनाडा निकल गया!"
+  },
+  {
+    "id": "r_dealer_bittu_villa_3",
+    "voice": "uncle",
+    "text_hi": "दो दिन फोन बंद! मार्केट में बोल दिया शर्मा जी कनाडा निकल गए!"
+  }
+]
