@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0F766E" />
+  <title>Gurgaon Kiraya Wars 3D — U-Block Open World</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F766E'/%3E%3Cpath d='M16 32L32 16l16 16v18H36V38h-8v12H16z' fill='%23FEF3C7'/%3E%3Ccircle cx='46' cy='18' r='10' fill='%23F59E0B'/%3E%3Ctext x='46' y='22' text-anchor='middle' font-size='12' font-weight='bold' fill='%231E293B'%3E3D%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Full-bleed 3D WebGL Canvas -->
+  <canvas id="worldCanvas"></canvas>
+
+  <!-- Floating 3D-projected shop/thela labels -->
+  <div id="worldLabels" aria-hidden="true"></div>
+
+  <!-- START / ROLE OVERLAY (transparent over live 3D city!) -->
+  <div id="startOverlay" class="overlay">
+    <div class="start-card">
+      <div class="start-badge">🏙️ 3D Open-World Hinglish Parody</div>
+      <h1 class="start-title">Gurgaon<br /><span>Kiraya Wars 3D</span></h1>
+      <p class="start-sub">
+        U-Block ghoomo, Chai & Momos thelon pe gossip suno, Sharma Ji se brokerage bhidwao, aur Police-Goons se bach ke niklo!
+      </p>
+
+      <div class="role-grid">
+        <button class="role-btn role-tenant" data-mode="tenant">
+          <div class="role-emoji">🎒</div>
+          <div class="role-text">
+            <strong>Aam Kirayedaar</strong>
+            <span>Flat dekho, saboot banao, security wapas lo</span>
+          </div>
+          <span class="role-go">PLAY →</span>
+        </button>
+        <button class="role-btn role-dealer" data-mode="dealer">
+          <div class="role-emoji">🕶️</div>
+          <div class="role-text">
+            <strong>Property Dealer</strong>
+            <span>Sharma Ji bano! Brokerage vasoolo & ₹60K kamao</span>
+          </div>
+          <span class="role-go">PLAY →</span>
+        </button>
+      </div>
+
+      <div class="controls-hint">
+        <span><b>PC:</b> WASD / Arrows • Drag rotate • E interact</span>
+        <span><b>Mobile:</b> Thumbstick • Tap Interact</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACTIVE HUD -->
+  <div id="hudLayer" class="hud-layer hidden">
+    <!-- Top bar: Stats + Minimap -->
+    <div class="hud-top">
+      <div class="hud-left">
+        <div class="hud-stats" id="hudStats"></div>
+        <div class="mission-pill" id="missionPill">
+          <span class="mission-dot"></span>
+          <span id="missionText">Sharma Ji Properties jaao</span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="minimap-wrap" id="minimapBtn" title="Open Full Map (Tab)">
+          <canvas id="minimapCanvas" width="116" height="116"></canvas>
+          <span class="minimap-tag">MAP</span>
+        </div>
+        <div class="hud-actions">
+          <button class="mini-btn" id="btnVoice" title="Voice TTS (V)">🗣️</button>
+          <button class="mini-btn" id="btnSound" title="Sound (M)">🔊</button>
+          <button class="mini-btn" id="btnHome" title="Switch Role">🏠</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating stat delta notifications -->
+    <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+
+    <!-- Context Interact Prompt -->
+    <button id="interactPrompt" class="interact-prompt hidden">
+      <span class="prompt-key">E</span>
+      <span class="prompt-body">
+        <strong id="promptTitle">Sharma Ji Properties</strong>
+        <small id="promptSub">Baat karo / Enter</small>
+      </span>
+    </button>
+
+    <!-- Mobile Touch Controls -->
+    <div id="mobileControls" class="mobile-controls">
+      <div class="joystick-base" id="joystickBase">
+        <div class="joystick-knob" id="joystickKnob"></div>
+      </div>
+      <button class="touch-interact hidden" id="touchInteract">
+        <span id="touchInteractIcon">💬</span>
+        <span id="touchInteractLabel">TALK</span>
+      </button>
+    </div>
+
+    <!-- Subtle desktop controls legend -->
+    <div class="pc-hint">WASD: Walk • Shift: Sprint • Space: Jump • Drag: Camera • E: Talk • Tab: Map</div>
+  </div>
+
+  <!-- COMPACT BOTTOM-SHEET DIALOGUE / SHOP / BARGAIN PANEL -->
+  <div id="dialogBackdrop" class="dialog-backdrop hidden">
+    <div class="dialog-sheet" id="dialogSheet">
+      <div class="dialog-head">
+        <div class="dialog-title-wrap">
+          <div class="dialog-meta-row">
+            <span class="dialog-badge" id="dialogBadge">Shop</span>
+            <span class="voice-tag" id="dialogVoiceTag">🎙️ Uncle</span>
+          </div>
+          <h2 id="dialogTitle">Sharma Ji Properties</h2>
+        </div>
+        <div class="dialog-head-btns">
+          <button class="replay-btn" id="btnSpeakReplay" title="Phir Suno" aria-label="Speak line">🔊</button>
+          <button class="close-btn" id="btnCloseDialog" aria-label="Close">✕</button>
+        </div>
+      </div>
+
+      <p class="dialog-text" id="dialogText"></p>
+
+      <!-- Player + NPC exchange shown after choosing -->
+      <div class="dialog-player-line hidden" id="dialogPlayerLine"></div>
+      <div class="dialog-reply hidden" id="dialogReply"></div>
+
+      <!-- Negotiation Slider -->
+      <div class="dialog-negotiate hidden" id="dialogNegotiate">
+        <div class="neg-top">
+          <strong id="negTitle">Brokerage Offer</strong>
+          <span class="neg-val" id="negVal">₹0</span>
+        </div>
+        <div class="neg-react" id="negReact">Soch rahe hain...</div>
+        <input type="range" id="negSlider" min="0" max="100" value="50" />
+        <div class="neg-scale">
+          <span id="negMin">Kam</span>
+          <span id="negMax">Zyada</span>
+        </div>
+        <button class="btn-primary" id="btnNegLock">Offer Lock Karo 🔒</button>
+      </div>
+
+      <!-- Options list -->
+      <div class="dialog-options" id="dialogOptions"></div>
+    </div>
+  </div>
+
+  <!-- FULL OVERHEAD MAP MODAL -->
+  <div id="mapModal" class="overlay hidden">
+    <div class="map-card">
+      <div class="map-head">
+        <div>
+          <span class="dialog-badge">🗺️ U-Block & DLF Phase 3</span>
+          <h2>Gurgaon Street Map</h2>
+        </div>
+        <button class="close-btn" id="btnCloseMap">✕</button>
+      </div>
+      <div class="map-legend">
+        <span><i style="background:#0d9488"></i>You</span>
+        <span><i style="background:#f59e0b"></i>Target</span>
+        <span><i style="background:#ea580c"></i>Thelas</span>
+        <span><i style="background:#2563eb"></i>Thana</span>
+      </div>
+      <div class="full-map-list" id="fullMapList"></div>
+      <p class="map-tip">Kisi bhi shop/thele pe click karo seedha uske saamne teleport hone ke liye!</p>
+    </div>
+  </div>
+
+  <!-- ENDING OVERLAY -->
+  <div id="endingOverlay" class="overlay hidden">
+    <div class="ending-card">
+      <div class="ending-icon" id="endingIcon">🏆</div>
+      <div class="ending-badge" id="endingBadge">Result</div>
+      <h2 id="endingTitle">Ending Title</h2>
+      <p class="ending-sub" id="endingSub"></p>
+      <p class="ending-summary" id="endingSummary"></p>
+      <div class="ending-roast" id="endingRoast"></div>
+      <div class="ending-stats" id="endingStats"></div>
+      <div class="ending-btns">
+        <button class="btn-primary" id="btnShareResult">📋 WhatsApp Result Copy</button>
+        <div class="ending-row">
+          <button class="btn-secondary" id="btnPlayAgain">🔁 Phir Khelo</button>
+          <button class="btn-outline" id="btnChangeRole">🔄 Doosra Role</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
