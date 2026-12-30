@@ -251,16 +251,32 @@ function drawMinimap() {
   const mapToX = (vx) => ((vx - pxWorld + span / 2) / span) * w;
   const mapToZ = (vz) => ((vz - pzWorld + span / 2) / span) * h;
 
-  // Draw real OSM U-Block buildings
+  // Draw REAL rotated OSM U-Block building polygons!
   if (world.osmMap?.buildings) {
     mmCtx.fillStyle = '#b9b2a3';
-    for (const [bx, bz, bw, bd] of world.osmMap.buildings) {
-      const rx = mapToX(bx - bw / 2);
-      const rz = mapToZ(bz - bd / 2);
-      const rw = (bw / span) * w;
-      const rd = (bd / span) * h;
-      if (rx + rw < 0 || rx > w || rz + rd < 0 || rz > h) continue;
-      mmCtx.fillRect(rx, rz, Math.max(2, rw), Math.max(2, rd));
+    for (const b of world.osmMap.buildings) {
+      if (Array.isArray(b)) {
+        const [bx, bz, bw, bd] = b;
+        const rx = mapToX(bx - bw / 2);
+        const rz = mapToZ(bz - bd / 2);
+        const rw = (bw / span) * w;
+        const rd = (bd / span) * h;
+        if (rx + rw < 0 || rx > w || rz + rd < 0 || rz > h) continue;
+        mmCtx.fillRect(rx, rz, Math.max(2, rw), Math.max(2, rd));
+      } else if (b.poly && b.poly.length >= 3) {
+        const sx0 = mapToX(b.cx);
+        const sz0 = mapToZ(b.cz);
+        if (sx0 < -20 || sx0 > w + 20 || sz0 < -20 || sz0 > h + 20) continue;
+        mmCtx.beginPath();
+        b.poly.forEach(([px, pz], idx) => {
+          const mx = mapToX(px);
+          const mz = mapToZ(pz);
+          if (idx === 0) mmCtx.moveTo(mx, mz);
+          else mmCtx.lineTo(mx, mz);
+        });
+        mmCtx.closePath();
+        mmCtx.fill();
+      }
     }
   }
 

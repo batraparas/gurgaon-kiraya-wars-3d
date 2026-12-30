@@ -1,4 +1,6 @@
 import * as THREE from '../vendor/three.module.js';
+import { GLTFLoader } from '../vendor/GLTFLoader.js';
+import { mergeGeometries } from '../vendor/BufferGeometryUtils.js';
 import { buildRealBuildingStory } from './ublockStories.js';
 
 function makeSignTexture(mainText, subText, bg = '#0f766e', fg = '#ffffff', accent = '#fde68a') {
@@ -829,6 +831,12 @@ export class GurgaonWorld3D {
     this.rings = new Map();
     this.sirenBuildings = [];
 
+    this.mixers = [];
+    this.playerMixer = null;
+    this.playerActions = {};
+    this.activePlayerAction = null;
+    this.gltfLoader = new GLTFLoader();
+
     this.setupLights();
     this.buildEnvironment();
     this.buildLocations();
@@ -836,6 +844,7 @@ export class GurgaonWorld3D {
     this.buildLivingWorld();
     this.buildMovingTraffic();
     this.loadRealUBlockMap();
+    this.loadRealGLBAssets();
     this.bindEvents();
 
     this.clock = new THREE.Clock();
@@ -1261,6 +1270,69 @@ export class GurgaonWorld3D {
     window.addEventListener('pointerup', () => { this.dragging = false; });
   }
 
+  loadRealGLBAssets() {
+    // 1. Upgrade player to real rigged & animated .glb human character (Idle / Walk / Run)!
+    this.gltfLoader.load(
+      'models/character.glb',
+      (gltf) => {
+        const model = gltf.scene;
+        model.scale.setScalar(1.32);
+        // Face forward (+Z) consistently with player movement direction
+        model.rotation.y = Math.PI;
+        model.traverse((child) => {
+          if (child.isMesh) child.frustumCulled = false;
+        });
+
+        // Swap out the procedural player children while keeping contact shadow
+        while (this.player.children.length > 0) this.player.remove(this.player.children[0]);
+        this.player.add(model);
+        this.player.add(makeContactShadow(0.75));
+        this.player.userData = { isGLB: true, model };
+
+        // Wire skeletal animations (Soldier.glb has Idle, Run, TPose, Walk)
+        if (gltf.animations && gltf.animations.length > 0) {
+          this.playerMixer = new THREE.AnimationMixer(model);
+          gltf.animations.forEach((clip) => {
+            this.playerActions[clip.name] = this.playerMixer.clipAction(clip);
+          });
+          const idle = this.playerActions.Idle || this.playerActions[gltf.animations[0].name];
+          if (idle) {
+            idle.play();
+            this.activePlayerAction = idle;
+          }
+          this.mixers.push(this.playerMixer);
+        }
+      },
+      undefined,
+      (err) => console.warn('[GLB] character.glb fallback kept:', err?.message || err)
+    );
+
+    // 2. Upgrade cruising SUV to real textured .glb vehicle (truck.glb)!
+    this.gltfLoader.load(
+      'models/truck.glb',
+      (gltf) => {
+        const truckModel = gltf.scene;
+        truckModel.scale.setScalar(1.05);
+        truckModel.rotation.y = -Math.PI / 2;
+        if (this.suv) {
+          while (this.suv.children.length > 0) this.suv.remove(this.suv.children[0]);
+          this.suv.add(truckModel);
+          this.suv.add(makeContactShadow(2.4));
+        }
+      },
+      undefined,
+      (err) => console.warn('[GLB] truck.glb fallback kept:', err?.message || err)
+    );
+  }
+
+  switchPlayerAnim(name) {
+    const next = this.playerActions[name];
+    if (!next || next === this.activePlayerAction) return;
+    if (this.activePlayerAction) this.activePlayerAction.fadeOut(0.18);
+    next.reset().fadeIn(0.18).play();
+    this.activePlayerAction = next;
+  }
+
   async loadRealUBlockMap() {
     try {
       const res = await fetch('data/ublock_map.json');
@@ -1354,64 +1426,87 @@ export class GurgaonWorld3D {
         return false;
       };
 
-      // Render ONLY real U-Block buildings strictly CLEAR of ALL roads & landmark shops!
-      const bldgs = (map.buildings || [])
-        .map(([x, z, w, d, h]) => [x, z, Number((w * 0.82).toFixed(1)), Number((d * 0.82).toFixed(1)), h])
-        .filter(([x, z, w, d]) => {
-          if (Math.abs(x) > 128 || Math.abs(z) > 128) return false;
-          if (Math.hypot(x, z - 2) < 9.5) return false; // keep spawn plaza wide open
-          if (touchesAnyRoad(x, z, w / 2, d / 2)) return false; // ZERO buildings on roads!
-          for (const loc of this.locations) {
-            const padX = (w + loc.size.w) / 2 + 2.6;
-            const padZ = (d + loc.size.d) / 2 + 2.6;
-            if (Math.abs(x - loc.pos.x) < padX && Math.abs(z - loc.pos.z) < padZ) return false;
-          }
-          return true;
-        });
-      if (bldgs.length > 0) {
-        const geo = new THREE.BoxGeometry(1, 1, 1);
-        const mat = new THREE.MeshStandardMaterial({
-          color: 0xffffff,
-          map: getBuildingFacadeTexture(),
-          roughness: 0.78,
-        });
-        const inst = new THREE.InstancedMesh(geo, mat, bldgs.length);
-        inst.receiveShadow = false;
-        const dummy = new THREE.Object3D();
-        const palette = [0xe7dccb, 0xd8d3c8, 0xcfd8dc, 0xe8d5c4, 0xdbeafe, 0xf3e5d8, 0xcbd5e1];
-        const col = new THREE.Color();
+      // Render ALL real U-Block buildings using EXACT ROTATED OSM polygons extruded & merged into 1 draw call!
+      const rawBldgs = (map.buildings || []).map((b) => {
+        if (Array.isArray(b)) {
+          const [cx, cz, w, d, h] = b;
+          const hw = w / 2, hd = d / 2;
+          return { cx, cz, w, d, h, poly: [[cx - hw, cz - hd], [cx + hw, cz - hd], [cx + hw, cz + hd], [cx - hw, cz + hd]] };
+        }
+        return b;
+      });
 
-        bldgs.forEach(([x, z, w, d, h], i) => {
-          dummy.position.set(x, h / 2, z);
-          dummy.scale.set(w, h, d);
-          dummy.rotation.set(0, 0, 0);
-          dummy.updateMatrix();
-          inst.setMatrixAt(i, dummy.matrix);
-          col.setHex(palette[i % palette.length]);
-          inst.setColorAt(i, col);
+      const bldgs = rawBldgs.filter((b) => {
+        if (Math.abs(b.cx) > 128 || Math.abs(b.cz) > 128) return false;
+        if (Math.hypot(b.cx, b.cz) < 19.5) return false; // keep entire central market plaza clear!
+        if (touchesAnyRoad(b.cx, b.cz, b.w / 2, b.d / 2)) return false;
+        for (const loc of this.locations) {
+          const padX = (b.w + loc.size.w) / 2 + 2.4;
+          const padZ = (b.d + loc.size.d) / 2 + 2.4;
+          if (Math.abs(b.cx - loc.pos.x) < padX && Math.abs(b.cz - loc.pos.z) < padZ) return false;
+        }
+        return true;
+      });
+
+      if (bldgs.length > 0) {
+        const geos = [];
+        bldgs.forEach((b, i) => {
+          const pts = b.poly;
+          if (!pts || pts.length < 3) return;
+          const shape = new THREE.Shape();
+          // Shape lies in XY; rotateX(+PI/2) maps (x, y) -> (x, z)
+          shape.moveTo(pts[0][0], pts[0][1]);
+          for (let k = 1; k < pts.length; k++) shape.lineTo(pts[k][0], pts[k][1]);
+          shape.closePath();
+
+          try {
+            const g = new THREE.ExtrudeGeometry(shape, { depth: b.h, bevelEnabled: false });
+            // Rotate so extrusion rises along +Y cleanly
+            g.rotateX(Math.PI / 2);
+            g.translate(0, b.h, 0);
+            const nonIdx = g.index ? g.toNonIndexed() : g;
+            if (!nonIdx.attributes.normal) nonIdx.computeVertexNormals();
+            // Scale UVs so apartment windows render at realistic architectural scale!
+            const uv = nonIdx.attributes.uv;
+            if (uv) {
+              for (let u = 0; u < uv.count; u++) {
+                uv.setXY(u, uv.getX(u) * 0.085, uv.getY(u) * 0.085);
+              }
+              uv.needsUpdate = true;
+            }
+            geos.push(nonIdx);
+          } catch {}
 
           // Register into O(1) spatial hash grid
           this.addColliderBox({
-            minX: x - w / 2 - 0.35,
-            maxX: x + w / 2 + 0.35,
-            minZ: z - d / 2 - 0.35,
-            maxZ: z + d / 2 + 0.35,
+            minX: b.cx - b.w * 0.42,
+            maxX: b.cx + b.w * 0.42,
+            minZ: b.cz - b.d * 0.42,
+            maxZ: b.cz + b.d * 0.42,
           });
 
-          // Make EVERY real U-Block building interactable with a unique Hinglish story!
-          const lane = findNearestRoadName(x, z);
+          const lane = findNearestRoadName(b.cx, b.cz);
           this.realBuildings.push({
-            x,
-            z,
-            halfW: w / 2,
-            halfD: d / 2,
-            profile: buildRealBuildingStory(i, x, z, h, lane),
+            x: b.cx,
+            z: b.cz,
+            halfW: b.w * 0.42,
+            halfD: b.d * 0.42,
+            profile: buildRealBuildingStory(i, b.cx, b.cz, b.h, lane),
           });
         });
-        inst.instanceMatrix.needsUpdate = true;
-        if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
-        this.scene.add(inst);
-        this.osmBuildingCount = bldgs.length;
+
+        if (geos.length > 0) {
+          const merged = mergeGeometries(geos, false);
+          geos.forEach((g) => g.dispose());
+          const mat = new THREE.MeshStandardMaterial({
+            color: 0xe6dccb,
+            map: getBuildingFacadeTexture(),
+            roughness: 0.78,
+          });
+          const cityMesh = new THREE.Mesh(merged, mat);
+          this.scene.add(cityMesh);
+          this.osmBuildingCount = bldgs.length;
+        }
       }
       this.onMapLoaded?.(map);
     } catch (e) {
@@ -1621,6 +1716,7 @@ export class GurgaonWorld3D {
     requestAnimationFrame(this.animate);
     const dt = Math.min(this.clock.getDelta(), 0.05);
     const t = this.clock.elapsedTime;
+    for (const m of this.mixers) m.update(dt);
 
     // Traffic cruising with polite obstacle braking (stops for cows, player & cross-traffic!)
     for (const v of this.vehicles) {
@@ -1800,22 +1896,30 @@ export class GurgaonWorld3D {
         this.playerYaw += diff * Math.min(1, 10 * dt);
         this.player.rotation.y = this.playerYaw;
 
-        const swingAmp = sprinting ? 0.95 : 0.65;
-        const swing = Math.sin(t * (sprinting ? 18 : 13)) * swingAmp;
-        const u = this.player.userData;
-        u.leftLeg.rotation.x = swing;
-        u.rightLeg.rotation.x = -swing;
-        u.leftArm.rotation.x = -swing * 0.85;
-        u.rightArm.rotation.x = swing * 0.85;
+        if (this.player.userData?.isGLB) {
+          this.switchPlayerAnim(sprinting ? 'Run' : 'Walk');
+        } else {
+          const swingAmp = sprinting ? 0.95 : 0.65;
+          const swing = Math.sin(t * (sprinting ? 18 : 13)) * swingAmp;
+          const u = this.player.userData;
+          u.leftLeg.rotation.x = swing;
+          u.rightLeg.rotation.x = -swing;
+          u.leftArm.rotation.x = -swing * 0.85;
+          u.rightArm.rotation.x = swing * 0.85;
+        }
 
         this.checkNearLocation();
         this.onMove(this.player.position.x, this.player.position.z, this.playerYaw);
       } else {
-        const u = this.player.userData;
-        u.leftLeg.rotation.x *= 0.8;
-        u.rightLeg.rotation.x *= 0.8;
-        u.leftArm.rotation.x *= 0.8;
-        u.rightArm.rotation.x *= 0.8;
+        if (this.player.userData?.isGLB) {
+          this.switchPlayerAnim('Idle');
+        } else {
+          const u = this.player.userData;
+          u.leftLeg.rotation.x *= 0.8;
+          u.rightLeg.rotation.x *= 0.8;
+          u.leftArm.rotation.x *= 0.8;
+          u.rightArm.rotation.x *= 0.8;
+        }
       }
 
       // Gravity & jump
