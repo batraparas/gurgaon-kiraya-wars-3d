@@ -1,0 +1,47 @@
+{
+  "id": "viral_ublock",
+  "title": "U-Block Viral Reel Pack",
+  "version": "1.0.0",
+  "reelHooks": [
+    "POV: Broker ne bola '24/7 paani'… motor subah 5 baje 12 min chalti hai!",
+    "Day 1 in U-Block vs Month 6: Ab gaay bhi mera naam jaanti hai!",
+    "Expectation: Sunlit CyberHub Studio • Reality: Khidki padosi ke frying pan mein!",
+    "Fan + phone charger chalaya, sub-meter ne Bitcoin mining ka bill bhej diya!",
+    "Security deposit wapas maanga — landlord ne 2014 ki plastic chair ka scratch dikha diya!",
+    "U-Block mein 3 right turns = Stranger Things Upside Down!"
+  ],
+  "royaleEliminations": [
+    "{name} paid 2 months brokerage — eliminated!",
+    "Aunty Ji caught {name} making Maggi after 10 PM!",
+    "{name} missed the 5:00 AM water motor — evicted!",
+    "Sub-meter billed {name} ₹9,400 for 1 fan — rage quit!",
+    "{name} got lost in U-Block lane 42 with a Swiggy order!",
+    "{name} argued with a cow at the crossroads — knocked out!",
+    "Bittu Seth deducted {name}'s deposit for 'air wear & tear'!",
+    "{name} asked for zero brokerage — blocked by Sharma Ji!"
+  ],
+  "sideEvents": [
+    {
+      "id": "ev_motor_alarm",
+      "badge": "5 AM ALARM",
+      "title": "Paani Motor Drama!",
+      "voice": "male",
+      "text": "Bhai 5 AM motor sirf 12 minute chali, bucket ready hai kya?",
+      "options": [
+        { "icon": "🪣", "text": "Sprint with bucket!", "reply": "Aaj toh nahana pakka hai champion!", "effects": { "sanity": 10 } },
+        { "icon": "😴", "text": "Snooze & dry-clean", "reply": "Office mein perfume maar ke jao bhai!", "effects": { "sanity": -5, "saboot": 5 } }
+      ]
+    },
+    {
+      "id": "ev_submeter_shock",
+      "badge": "BIJLI BILL",
+      "title": "Sub-Meter Bitcoin Scam!",
+      "voice": "uncle",
+      "text": "Beta is mahine ₹7,500 bijli bill aaya hai — ₹12 per unit!",
+      "options": [
+        { "icon": "📸", "text": "Meter video banao", "reply": "Arre phone mat nikalo, next month adjust karunga!", "effects": { "saboot": 12 } },
+        { "icon": "💸", "text": "Chupchaap pay karo", "reply": "Aise hi samajhdar kirayedaar chahiye!", "effects": { "cash": -1500, "sanity": -6 } }
+      ]
+    }
+  ]
+}
