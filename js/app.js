@@ -232,6 +232,24 @@ function drawMinimap() {
 
   const mapTo = (val) => ((val + 50) / 100) * w;
 
+  // Optional real U-Block outer roads rendered subtly on minimap
+  if (world.osmMap?.roads) {
+    mmCtx.strokeStyle = 'rgba(71, 85, 105, 0.35)';
+    mmCtx.lineWidth = 1.2;
+    for (const r of world.osmMap.roads) {
+      const pts = r.pts || [];
+      if (pts.length < 2) continue;
+      mmCtx.beginPath();
+      pts.forEach(([rx, rz], idx) => {
+        const mx = mapTo(rx);
+        const mz = mapTo(rz);
+        if (idx === 0) mmCtx.moveTo(mx, mz);
+        else mmCtx.lineTo(mx, mz);
+      });
+      mmCtx.stroke();
+    }
+  }
+
   // Main Roads + Outer Ring Road
   mmCtx.fillStyle = '#475569';
   mmCtx.fillRect(0, mapTo(-5), w, mapTo(5) - mapTo(-5));
@@ -603,6 +621,7 @@ world.onRandomEvent = (evt) => {
   toast(evt.text, evt.type === 'fight' ? 'bad' : 'good');
   drawMinimap();
 };
+world.onMapLoaded = () => drawMinimap();
 
 // Wire UI
 document.querySelectorAll('.role-btn').forEach((btn) => {

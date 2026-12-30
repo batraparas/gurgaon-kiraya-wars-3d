@@ -631,7 +631,7 @@ export class GurgaonWorld3D {
       new THREE.MeshBasicMaterial({ map: makeSkyDomeTexture(), side: THREE.BackSide, fog: false })
     );
     this.scene.add(skyDome);
-    this.scene.fog = new THREE.Fog(0xf0d6bd, 58, 152);
+    this.scene.fog = new THREE.Fog(0xf0d6bd, 70, 220);
 
     this.viewW = window.innerWidth;
     this.viewH = window.innerHeight;
@@ -684,6 +684,7 @@ export class GurgaonWorld3D {
     this.buildCyberHubSkyline();
     this.buildLivingWorld();
     this.buildMovingTraffic();
+    this.loadRealUBlockMap();
     this.bindEvents();
 
     this.clock = new THREE.Clock();
@@ -715,10 +716,10 @@ export class GurgaonWorld3D {
   }
 
   buildEnvironment() {
-    // Textured Indian park grass & dusty ground
+    // Larger lush ground plane covering the full real-world U-Block map
     const ground = new THREE.Mesh(
-      new THREE.PlaneGeometry(240, 240),
-      new THREE.MeshStandardMaterial({ map: makeNoiseTexture('#7e9c63', 20, 256, 20), roughness: 0.97 })
+      new THREE.PlaneGeometry(420, 420),
+      new THREE.MeshStandardMaterial({ map: makeNoiseTexture('#7e9c63', 20, 256, 36), roughness: 0.97 })
     );
     ground.rotation.x = -Math.PI / 2;
     ground.receiveShadow = true;
@@ -1137,8 +1138,81 @@ export class GurgaonWorld3D {
     window.addEventListener('pointerup', () => { this.dragging = false; });
   }
 
+  async loadRealUBlockMap() {
+    try {
+      const res = await fetch('data/ublock_map.json');
+      if (!res.ok) return;
+      const map = await res.json();
+      this.osmMap = map;
+
+      // Render outer real U-Block roads (skipping core crossroads plaza r < 40)
+      const roadMat = new THREE.MeshStandardMaterial({ color: 0x353b45, roughness: 0.95 });
+      const roadGeo = new THREE.PlaneGeometry(1, 1);
+      for (const r of map.roads || []) {
+        const pts = r.pts || [];
+        for (let i = 0; i < pts.length - 1; i++) {
+          const [x1, z1] = pts[i];
+          const [x2, z2] = pts[i + 1];
+          const mx = (x1 + x2) / 2;
+          const mz = (z1 + z2) / 2;
+          if (Math.hypot(mx, mz) < 42) continue;
+          if (Math.abs(mx) > 135 || Math.abs(mz) > 135) continue;
+          const len = Math.hypot(x2 - x1, z2 - z1);
+          if (len < 1.2) continue;
+          const seg = new THREE.Mesh(roadGeo, roadMat);
+          seg.rotation.x = -Math.PI / 2;
+          seg.rotation.z = -Math.atan2(z2 - z1, x2 - x1);
+          seg.scale.set(len + 0.6, Math.max(2.6, r.w || 3.4), 1);
+          seg.position.set(mx, 0.12, mz);
+          this.scene.add(seg);
+        }
+      }
+
+      // Render all ~400 real U-Block buildings using a SINGLE InstancedMesh draw call!
+      const bldgs = (map.buildings || []).filter(([x, z]) => Math.hypot(x, z) >= 48 && Math.abs(x) < 130 && Math.abs(z) < 130);
+      if (bldgs.length > 0) {
+        const geo = new THREE.BoxGeometry(1, 1, 1);
+        const mat = new THREE.MeshStandardMaterial({
+          color: 0xffffff,
+          map: getPlasterTexture(),
+          roughness: 0.86,
+        });
+        const inst = new THREE.InstancedMesh(geo, mat, bldgs.length);
+        inst.receiveShadow = true;
+        const dummy = new THREE.Object3D();
+        const palette = [0xe7dccb, 0xd8d3c8, 0xcfd8dc, 0xe8d5c4, 0xdbeafe, 0xf3e5d8, 0xcbd5e1];
+        const col = new THREE.Color();
+
+        bldgs.forEach(([x, z, w, d, h], i) => {
+          dummy.position.set(x, h / 2, z);
+          dummy.scale.set(w, h, d);
+          dummy.rotation.set(0, 0, 0);
+          dummy.updateMatrix();
+          inst.setMatrixAt(i, dummy.matrix);
+          col.setHex(palette[i % palette.length]);
+          inst.setColorAt(i, col);
+
+          // Register static collider for outer real buildings
+          this.colliders.push({
+            minX: x - w / 2 - 0.35,
+            maxX: x + w / 2 + 0.35,
+            minZ: z - d / 2 - 0.35,
+            maxZ: z + d / 2 + 0.35,
+          });
+        });
+        inst.instanceMatrix.needsUpdate = true;
+        if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
+        this.scene.add(inst);
+        this.osmBuildingCount = bldgs.length;
+      }
+      this.onMapLoaded?.(map);
+    } catch (e) {
+      console.warn('[OSM] Could not load U-Block map:', e.message);
+    }
+  }
+
   collidesStatic(x, z, r = 0.65) {
-    if (Math.abs(x) > 46 || Math.abs(z) > 46) return true;
+    if (Math.abs(x) > 132 || Math.abs(z) > 132) return true;
     for (const c of this.colliders) {
       if (x + r > c.minX && x - r < c.maxX && z + r > c.minZ && z - r < c.maxZ) return true;
     }
