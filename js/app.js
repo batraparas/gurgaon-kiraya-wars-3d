@@ -9,6 +9,7 @@ import {
 import { GurgaonWorld3D } from './scene3d.js';
 import { sfx } from './sound.js';
 import { tts } from './tts.js?v=2';
+import { KirayaRoyale } from './royale.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -19,6 +20,11 @@ const els = {
   hudLayer: $('hudLayer'),
   hudStats: $('hudStats'),
   missionText: $('missionText'),
+  royalePill: $('royalePill'),
+  royaleAlive: $('royaleAlive'),
+  royaleTotal: $('royaleTotal'),
+  royaleRadius: $('royaleRadius'),
+  reelHookBanner: $('reelHookBanner'),
   minimapCanvas: $('minimapCanvas'),
   minimapBtn: $('minimapBtn'),
   btnSound: $('btnSound'),
@@ -132,6 +138,47 @@ function buildEffectBadges(opt) {
 
 const world = new GurgaonWorld3D(els.worldCanvas, els.worldLabels, LOCATIONS);
 const mmCtx = els.minimapCanvas.getContext('2d');
+
+const royale = new KirayaRoyale(world, {
+  onHud: (h) => {
+    if (!els.royalePill) return;
+    els.royalePill.classList.toggle('hidden', !h.active);
+    if (h.active) {
+      els.royaleAlive.textContent = h.alive;
+      els.royaleTotal.textContent = h.total;
+      els.royaleRadius.textContent = h.radius;
+      els.royalePill.classList.toggle('in-storm', Boolean(h.inStorm));
+    }
+  },
+  onFeed: (msg) => toast(msg, 'bad'),
+  onLoot: (loot) => {
+    if (loot.isStorm) {
+      toast(`${loot.icon} ${loot.label}`, 'bad');
+    } else {
+      sfx.cash();
+      toast(`${loot.icon} ${loot.label}`, 'good');
+    }
+    applyEffects(loot.effects);
+  },
+  onFinish: () => {
+    sfx.win();
+    showEnding('t_legend_refund');
+  },
+});
+
+// Rotate viral Instagram Reel hooks on the Start Screen
+const FALLBACK_HOOKS = [
+  "🎬 “POV: Broker ne bola '24/7 paani'… motor subah 5 baje 12 min chalti hai!”",
+  '🎬 “Day 1 in U-Block vs Month 6: Ab gaay bhi mera naam jaanti hai!”',
+  '🎬 “Expectation: Sunlit Studio • Reality: Khidki padosi ke frying pan mein!”',
+  '🎬 “Fan + charger chalaya, sub-meter ne Bitcoin mining ka bill bhej diya!”',
+];
+let hookIdx = 0;
+setInterval(() => {
+  if (els.startOverlay.classList.contains('hidden') || !els.reelHookBanner) return;
+  hookIdx = (hookIdx + 1) % FALLBACK_HOOKS.length;
+  els.reelHookBanner.textContent = FALLBACK_HOOKS[hookIdx];
+}, 4200);
 
 function formatINR(n) {
   const abs = Math.abs(Math.round(n));
@@ -300,6 +347,18 @@ function drawMinimap() {
       mmCtx.lineWidth = 2;
       mmCtx.stroke();
     }
+  }
+
+  // Royale storm ring on minimap
+  if (royale.active) {
+    const cx = mapTo(royale.stormCenter.x);
+    const cz = mapTo(royale.stormCenter.z);
+    const sr = (royale.stormRadius / 100) * w;
+    mmCtx.beginPath();
+    mmCtx.arc(cx, cz, sr, 0, Math.PI * 2);
+    mmCtx.strokeStyle = '#0ea5e9';
+    mmCtx.lineWidth = 2;
+    mmCtx.stroke();
   }
 
   // Player dot
@@ -568,9 +627,11 @@ function showEnding(endingId) {
 function startMode(mode) {
   tts.unlock();
   closeDialog();
+  royale.stop();
   els.toastStack.innerHTML = '';
-  state.mode = mode;
-  state.stats = { ...INITIAL_STATS[mode] };
+  const isRoyale = mode === 'royale';
+  state.mode = isRoyale ? 'tenant' : mode;
+  state.stats = { ...INITIAL_STATS[state.mode] };
   state.flags.clear();
   state.visited.clear();
   state.missionIdx = 0;
@@ -580,10 +641,15 @@ function startMode(mode) {
   els.mapModal.classList.add('hidden');
   els.hudLayer.classList.remove('hidden');
 
-  world.setMode(mode);
+  world.setMode(state.mode);
   renderHUD();
   drawMinimap();
   sfx.interact();
+
+  if (isRoyale) {
+    els.missionText.textContent = 'Kiraya Royale: Zone ke andar raho & loot pakdo!';
+    royale.start();
+  }
 }
 
 // World callbacks
@@ -648,6 +714,7 @@ els.btnSpeakReplay.addEventListener('click', () => {
 els.btnHome.addEventListener('click', () => {
   sfx.click();
   tts.stop();
+  royale.stop();
   world.playing = false;
   closeDialog();
   els.hudLayer.classList.add('hidden');
@@ -708,4 +775,4 @@ els.joystickBase.addEventListener('pointercancel', resetJoy);
 // Initial sound & voice icons + debug hook
 els.btnSound.textContent = sfx.muted ? '🔇' : '🔊';
 els.btnVoice.textContent = tts.enabled ? '🗣️' : '🤐';
-window.__g3d = { state, world, openDialog, openMapModal, showEnding, startMode, drawMinimap, tts };
+window.__g3d = { state, world, royale, openDialog, openMapModal, showEnding, startMode, drawMinimap, tts };
