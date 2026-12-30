@@ -138,6 +138,49 @@ function pointToSegmentDist(px, pz, x1, z1, x2, z2) {
   return Math.hypot(px - (x1 + t * dx), pz - (z1 + t * dz));
 }
 
+function buildMergedRoadGeometry(quadList, yLevel) {
+  // Merge hundreds of road segments into ONE single draw call (PS2-era performance!)
+  const positions = new Float32Array(quadList.length * 18); // 6 verts * 3 floats
+  const uvs = new Float32Array(quadList.length * 12); // 6 verts * 2 floats
+  let pi = 0;
+  let ui = 0;
+  for (const { x1, z1, x2, z2, w } of quadList) {
+    const dx = x2 - x1;
+    const dz = z2 - z1;
+    const len = Math.hypot(dx, dz) || 1;
+    const nx = (-dz / len) * (w / 2);
+    const nz = (dx / len) * (w / 2);
+    const ex = (dx / len) * 0.45;
+    const ez = (dz / len) * 0.45;
+    const ax = x1 - ex + nx, az = z1 - ez + nz;
+    const bx = x1 - ex - nx, bz = z1 - ez - nz;
+    const cx = x2 + ex - nx, cz = z2 + ez - nz;
+    const dxp = x2 + ex + nx, dzp = z2 + ez + nz;
+
+    // Triangle 1: a, b, c
+    positions[pi++] = ax; positions[pi++] = yLevel; positions[pi++] = az;
+    positions[pi++] = bx; positions[pi++] = yLevel; positions[pi++] = bz;
+    positions[pi++] = cx; positions[pi++] = yLevel; positions[pi++] = cz;
+    // Triangle 2: a, c, d
+    positions[pi++] = ax; positions[pi++] = yLevel; positions[pi++] = az;
+    positions[pi++] = cx; positions[pi++] = yLevel; positions[pi++] = cz;
+    positions[pi++] = dxp; positions[pi++] = yLevel; positions[pi++] = dzp;
+
+    const uLen = Math.max(1, len / 8);
+    uvs[ui++] = 0; uvs[ui++] = 0;
+    uvs[ui++] = 0; uvs[ui++] = 1;
+    uvs[ui++] = uLen; uvs[ui++] = 1;
+    uvs[ui++] = 0; uvs[ui++] = 0;
+    uvs[ui++] = uLen; uvs[ui++] = 1;
+    uvs[ui++] = uLen; uvs[ui++] = 0;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+  geo.computeVertexNormals();
+  return geo;
+}
+
 function makeSkyDomeTexture() {
   const c = document.createElement('canvas');
   c.width = 16;
@@ -693,8 +736,8 @@ export class GurgaonWorld3D {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     this.renderer.setSize(window.innerWidth, window.innerHeight);
-    this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    // Use grounded contact shadows + warm hemisphere/sun lighting instead of heavy full-map shadow passes
+    this.renderer.shadowMap.enabled = false;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.05;
 
@@ -718,6 +761,8 @@ export class GurgaonWorld3D {
 
     this.colliders = [];
     this.propColliders = []; // trees, poles, gate pillars, parked cars (circles)
+    this.spatialGrid = new Map(); // O(1) cell hash for static building colliders
+    this.gridSize = 22;
     this.realBuildings = []; // ALL real OSM U-Block buildings (interactable!)
     this.npcs = [];
     this.cows = [];
@@ -874,6 +919,23 @@ export class GurgaonWorld3D {
     });
   }
 
+  addColliderBox(box) {
+    this.colliders.push(box);
+    const gs = this.gridSize;
+    const minCx = Math.floor(box.minX / gs);
+    const maxCx = Math.floor(box.maxX / gs);
+    const minCz = Math.floor(box.minZ / gs);
+    const maxCz = Math.floor(box.maxZ / gs);
+    for (let cx = minCx; cx <= maxCx; cx++) {
+      for (let cz = minCz; cz <= maxCz; cz++) {
+        const key = `${cx},${cz}`;
+        let bucket = this.spatialGrid.get(key);
+        if (!bucket) { bucket = []; this.spatialGrid.set(key, bucket); }
+        bucket.push(box);
+      }
+    }
+  }
+
   buildLocations() {
     this.locations.forEach((loc) => {
       const mesh = makeBuildingMesh(loc);
@@ -881,7 +943,7 @@ export class GurgaonWorld3D {
       if (mesh.userData.sirenRed) this.sirenBuildings.push(mesh);
 
       if (loc.kind !== 'gate') {
-        this.colliders.push({
+        this.addColliderBox({
           minX: loc.pos.x - loc.size.w / 2 - 0.55,
           maxX: loc.pos.x + loc.size.w / 2 + 0.55,
           minZ: loc.pos.z - loc.size.d / 2 - 0.55,
@@ -898,7 +960,7 @@ export class GurgaonWorld3D {
         // Parked white SUV collider outside Bittu Seth Villa
         const sx = loc.pos.x - (loc.size.w / 2 + 2.0);
         const sz = loc.pos.z - 1.0;
-        this.colliders.push({ minX: sx - 2.5, maxX: sx + 2.5, minZ: sz - 1.4, maxZ: sz + 1.4 });
+        this.addColliderBox({ minX: sx - 2.5, maxX: sx + 2.5, minZ: sz - 1.4, maxZ: sz + 1.4 });
       }
 
       if (loc.npc) {
@@ -1155,7 +1217,6 @@ export class GurgaonWorld3D {
       // Render ALL 128 real-world U-Block DLF Phase 3 lanes RIGHT through the center!
       const roadMat = makeRoadMaterial(true);
       const laneMat = new THREE.MeshStandardMaterial({ color: 0x333942, roughness: 0.94 });
-      const roadGeo = new THREE.PlaneGeometry(1, 1);
       const seenSigns = new Set();
       const poleMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.4, roughness: 0.5 });
 
@@ -1172,6 +1233,9 @@ export class GurgaonWorld3D {
         return best;
       };
 
+      // Collect road quads & merge into ONLY 2 draw calls (major roads + narrow lanes)!
+      const majorQuads = [];
+      const laneQuads = [];
       for (const r of map.roads || []) {
         const pts = r.pts || [];
         const w = Math.max(3.2, r.w || 4.0);
@@ -1183,13 +1247,8 @@ export class GurgaonWorld3D {
           if (Math.abs(mx) > 135 || Math.abs(mz) > 135) continue;
           const len = Math.hypot(x2 - x1, z2 - z1);
           if (len < 1.0) continue;
-          const seg = new THREE.Mesh(roadGeo, w >= 5 ? roadMat : laneMat);
-          seg.rotation.x = -Math.PI / 2;
-          seg.rotation.z = -Math.atan2(z2 - z1, x2 - x1);
-          seg.scale.set(len + 1.0, w, 1);
-          seg.position.set(mx, w >= 5 ? 0.16 : 0.14, mz);
-          seg.receiveShadow = true;
-          this.scene.add(seg);
+          if (w >= 5) majorQuads.push({ x1, z1, x2, z2, w });
+          else laneQuads.push({ x1, z1, x2, z2, w });
         }
 
         // Green Indian street-name signboard for each named U-Block lane!
@@ -1210,6 +1269,14 @@ export class GurgaonWorld3D {
             this.scene.add(sg);
           }
         }
+      }
+      if (majorQuads.length) {
+        const majorMesh = new THREE.Mesh(buildMergedRoadGeometry(majorQuads, 0.16), roadMat);
+        this.scene.add(majorMesh);
+      }
+      if (laneQuads.length) {
+        const laneMesh = new THREE.Mesh(buildMergedRoadGeometry(laneQuads, 0.14), laneMat);
+        this.scene.add(laneMesh);
       }
 
       // Collect all road segments so we guarantee ZERO buildings ever cover ANY road!
@@ -1268,8 +1335,8 @@ export class GurgaonWorld3D {
           col.setHex(palette[i % palette.length]);
           inst.setColorAt(i, col);
 
-          // Static collider
-          this.colliders.push({
+          // Register into O(1) spatial hash grid
+          this.addColliderBox({
             minX: x - w / 2 - 0.35,
             maxX: x + w / 2 + 0.35,
             minZ: z - d / 2 - 0.35,
@@ -1299,8 +1366,17 @@ export class GurgaonWorld3D {
 
   collidesStatic(x, z, r = 0.65) {
     if (Math.abs(x) > 132 || Math.abs(z) > 132) return true;
-    for (const c of this.colliders) {
-      if (x + r > c.minX && x - r < c.maxX && z + r > c.minZ && z - r < c.maxZ) return true;
+    const gs = this.gridSize;
+    const cx = Math.floor(x / gs);
+    const cz = Math.floor(z / gs);
+    for (let dx = -1; dx <= 1; dx++) {
+      for (let dz = -1; dz <= 1; dz++) {
+        const bucket = this.spatialGrid.get(`${cx + dx},${cz + dz}`);
+        if (!bucket) continue;
+        for (const c of bucket) {
+          if (x + r > c.minX && x - r < c.maxX && z + r > c.minZ && z - r < c.maxZ) return true;
+        }
+      }
     }
     for (const p of this.propColliders) {
       if (Math.hypot(x - p.x, z - p.z) < r + p.r) return true;
