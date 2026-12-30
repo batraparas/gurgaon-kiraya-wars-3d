@@ -210,6 +210,12 @@ function renderHUD() {
     )
     .join('');
 
+  if (typeof royale !== 'undefined' && royale.active) {
+    els.missionText.textContent = 'Kiraya Royale: Zone ke andar raho & loot pakdo!';
+    world.setTarget(null);
+    return;
+  }
+
   const steps = MISSION_STEPS[state.mode] || [];
   const cur = steps[Math.min(state.missionIdx, steps.length - 1)];
   if (cur) {
