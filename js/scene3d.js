@@ -1,4 +1,5 @@
 import * as THREE from '../vendor/three.module.js';
+import { buildRealBuildingStory } from './ublockStories.js';
 
 function makeSignTexture(mainText, subText, bg = '#0f766e', fg = '#ffffff', accent = '#fde68a') {
   const c = document.createElement('canvas');
@@ -667,6 +668,7 @@ export class GurgaonWorld3D {
 
     this.colliders = [];
     this.propColliders = []; // trees, poles, gate pillars, parked cars (circles)
+    this.realBuildings = []; // ALL real OSM U-Block buildings (interactable!)
     this.npcs = [];
     this.cows = [];
     this.peds = [];
@@ -716,69 +718,24 @@ export class GurgaonWorld3D {
   }
 
   buildEnvironment() {
-    // Larger lush ground plane covering the full real-world U-Block map
+    // Textured ground base covering the full real-world U-Block map
     const ground = new THREE.Mesh(
       new THREE.PlaneGeometry(420, 420),
-      new THREE.MeshStandardMaterial({ map: makeNoiseTexture('#7e9c63', 20, 256, 36), roughness: 0.97 })
+      new THREE.MeshStandardMaterial({ map: makeNoiseTexture('#c6bfb0', 14, 256, 36), roughness: 0.96 })
     );
     ground.rotation.x = -Math.PI / 2;
     ground.receiveShadow = true;
     this.scene.add(ground);
 
-    const sw1 = new THREE.Mesh(
-      new THREE.BoxGeometry(108, 0.16, 15.2),
-      new THREE.MeshStandardMaterial({ map: makePaverTexture(14, 2), roughness: 0.9 })
+    // Subtle paved plaza directly under the central spawn marker
+    const plaza = new THREE.Mesh(
+      new THREE.CircleGeometry(10, 28),
+      new THREE.MeshStandardMaterial({ map: makePaverTexture(4, 4), roughness: 0.9 })
     );
-    sw1.position.set(0, 0.08, 0);
-    sw1.receiveShadow = true;
-    const sw2 = new THREE.Mesh(
-      new THREE.BoxGeometry(15.2, 0.16, 108),
-      new THREE.MeshStandardMaterial({ map: makePaverTexture(2, 14), roughness: 0.9 })
-    );
-    sw2.position.set(0, 0.08, 0);
-    sw2.receiveShadow = true;
-    this.scene.add(sw1, sw2);
-
-    // Main Crossroads
-    const roadH = new THREE.Mesh(new THREE.PlaneGeometry(92, 10), makeRoadMaterial(true));
-    roadH.rotation.x = -Math.PI / 2;
-    roadH.position.y = 0.18;
-    roadH.receiveShadow = true;
-    const roadV = new THREE.Mesh(new THREE.PlaneGeometry(10, 92), makeRoadMaterial(false));
-    roadV.rotation.x = -Math.PI / 2;
-    roadV.position.y = 0.185;
-    roadV.receiveShadow = true;
-    this.scene.add(roadH, roadV);
-
-    // Outer Ring Road loop around ±42 (makes the map feel HUGE like GTA!)
-    const ringMat = new THREE.MeshStandardMaterial({ color: 0x333a45, roughness: 0.92 });
-    const rN = new THREE.Mesh(new THREE.PlaneGeometry(91, 7), ringMat);
-    rN.rotation.x = -Math.PI / 2;
-    rN.position.set(0, 0.175, -42);
-    const rS = rN.clone(); rS.position.z = 42;
-    const rW = new THREE.Mesh(new THREE.PlaneGeometry(7, 91), ringMat);
-    rW.rotation.x = -Math.PI / 2;
-    rW.position.set(-42, 0.175, 0);
-    const rE = rW.clone(); rE.position.x = 42;
-    this.scene.add(rN, rS, rW, rE);
-
-    const center = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), new THREE.MeshStandardMaterial({ color: 0x2d333d, roughness: 0.9 }));
-    center.rotation.x = -Math.PI / 2;
-    center.position.y = 0.19;
-    this.scene.add(center);
-
-    const zMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-    for (let i = -3.2; i <= 3.3; i += 1.6) {
-      const s1 = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 1.8), zMat);
-      s1.rotation.x = -Math.PI / 2;
-      s1.position.set(i, 0.2, 6.1);
-      const s2 = s1.clone(); s2.position.z = -6.1;
-      const s3 = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.9), zMat);
-      s3.rotation.x = -Math.PI / 2;
-      s3.position.set(6.1, 0.2, i);
-      const s4 = s3.clone(); s4.position.x = -6.1;
-      this.scene.add(s1, s2, s3, s4);
-    }
+    plaza.rotation.x = -Math.PI / 2;
+    plaza.position.y = 0.08;
+    plaza.receiveShadow = true;
+    this.scene.add(plaza);
 
     // Strict road-safe trees (ZERO trees on any road!)
     const treeCandidates = [
@@ -1145,31 +1102,77 @@ export class GurgaonWorld3D {
       const map = await res.json();
       this.osmMap = map;
 
-      // Render outer real U-Block roads (skipping core crossroads plaza r < 40)
-      const roadMat = new THREE.MeshStandardMaterial({ color: 0x353b45, roughness: 0.95 });
+      // Render ALL 128 real-world U-Block DLF Phase 3 lanes RIGHT through the center!
+      const roadMat = makeRoadMaterial(true);
+      const laneMat = new THREE.MeshStandardMaterial({ color: 0x333942, roughness: 0.94 });
       const roadGeo = new THREE.PlaneGeometry(1, 1);
+      const seenSigns = new Set();
+      const poleMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.4, roughness: 0.5 });
+
+      const findNearestRoadName = (bx, bz) => {
+        let best = 'U-Block Gali';
+        let bestD = Infinity;
+        for (const r of map.roads || []) {
+          if (!r.name) continue;
+          for (const [rx, rz] of r.pts || []) {
+            const d = Math.hypot(bx - rx, bz - rz);
+            if (d < bestD) { bestD = d; best = r.name; }
+          }
+        }
+        return best;
+      };
+
       for (const r of map.roads || []) {
         const pts = r.pts || [];
+        const w = Math.max(3.2, r.w || 4.0);
         for (let i = 0; i < pts.length - 1; i++) {
           const [x1, z1] = pts[i];
           const [x2, z2] = pts[i + 1];
           const mx = (x1 + x2) / 2;
           const mz = (z1 + z2) / 2;
-          if (Math.hypot(mx, mz) < 42) continue;
           if (Math.abs(mx) > 135 || Math.abs(mz) > 135) continue;
           const len = Math.hypot(x2 - x1, z2 - z1);
-          if (len < 1.2) continue;
-          const seg = new THREE.Mesh(roadGeo, roadMat);
+          if (len < 1.0) continue;
+          const seg = new THREE.Mesh(roadGeo, w >= 5 ? roadMat : laneMat);
           seg.rotation.x = -Math.PI / 2;
           seg.rotation.z = -Math.atan2(z2 - z1, x2 - x1);
-          seg.scale.set(len + 0.6, Math.max(2.6, r.w || 3.4), 1);
-          seg.position.set(mx, 0.12, mz);
+          seg.scale.set(len + 1.0, w, 1);
+          seg.position.set(mx, w >= 5 ? 0.16 : 0.14, mz);
+          seg.receiveShadow = true;
           this.scene.add(seg);
+        }
+
+        // Green Indian street-name signboard for each named U-Block lane!
+        if (r.name && !seenSigns.has(r.name) && pts.length >= 2) {
+          seenSigns.add(r.name);
+          const [sx, sz] = pts[Math.floor(pts.length / 2)];
+          if (Math.abs(sx) < 115 && Math.abs(sz) < 115) {
+            const sg = new THREE.Group();
+            const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 3.6, 6), poleMat);
+            pole.position.y = 1.8;
+            const board = new THREE.Mesh(
+              new THREE.BoxGeometry(3.4, 1.0, 0.12),
+              new THREE.MeshStandardMaterial({ map: makeSignTexture(r.name, 'U-BLOCK PH-3', '#14532d', '#ffffff', '#fde68a'), roughness: 0.45 })
+            );
+            board.position.y = 3.6;
+            sg.add(pole, board);
+            sg.position.set(sx + 2.4, 0, sz + 2.4);
+            this.scene.add(sg);
+          }
         }
       }
 
-      // Render all ~400 real U-Block buildings using a SINGLE InstancedMesh draw call!
-      const bldgs = (map.buildings || []).filter(([x, z]) => Math.hypot(x, z) >= 48 && Math.abs(x) < 130 && Math.abs(z) < 130);
+      // Render ALL real U-Block buildings (skipping only spots overlapping the 10 core landmark shops or spawn!)
+      const bldgs = (map.buildings || []).filter(([x, z, w, d]) => {
+        if (Math.abs(x) > 130 || Math.abs(z) > 130) return false;
+        if (Math.hypot(x, z - 2) < 5.5) return false; // keep spawn clear
+        for (const loc of this.locations) {
+          const padX = (w + loc.size.w) / 2 + 2.2;
+          const padZ = (d + loc.size.d) / 2 + 2.2;
+          if (Math.abs(x - loc.pos.x) < padX && Math.abs(z - loc.pos.z) < padZ) return false;
+        }
+        return true;
+      });
       if (bldgs.length > 0) {
         const geo = new THREE.BoxGeometry(1, 1, 1);
         const mat = new THREE.MeshStandardMaterial({
@@ -1192,12 +1195,22 @@ export class GurgaonWorld3D {
           col.setHex(palette[i % palette.length]);
           inst.setColorAt(i, col);
 
-          // Register static collider for outer real buildings
+          // Static collider
           this.colliders.push({
             minX: x - w / 2 - 0.35,
             maxX: x + w / 2 + 0.35,
             minZ: z - d / 2 - 0.35,
             maxZ: z + d / 2 + 0.35,
+          });
+
+          // Make EVERY real U-Block building interactable with a unique Hinglish story!
+          const lane = findNearestRoadName(x, z);
+          this.realBuildings.push({
+            x,
+            z,
+            halfW: w / 2,
+            halfD: d / 2,
+            profile: buildRealBuildingStory(i, x, z, h, lane),
           });
         });
         inst.instanceMatrix.needsUpdate = true;
@@ -1346,6 +1359,19 @@ export class GurgaonWorld3D {
           ped.userData.profile.interactPos.x = ped.position.x;
           ped.userData.profile.interactPos.z = ped.position.z;
           best = ped.userData.profile;
+        }
+      }
+    }
+    // AND make EVERY single real U-Block OSM building interactable!
+    if (!best && this.realBuildings.length > 0) {
+      let minEdgeDist = 3.6;
+      for (const rb of this.realBuildings) {
+        const dx = Math.max(0, Math.abs(px - rb.x) - rb.halfW);
+        const dz = Math.max(0, Math.abs(pz - rb.z) - rb.halfD);
+        const edgeDist = Math.hypot(dx, dz);
+        if (edgeDist < minEdgeDist) {
+          minEdgeDist = edgeDist;
+          best = rb.profile;
         }
       }
     }

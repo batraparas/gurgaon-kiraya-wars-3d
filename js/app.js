@@ -279,23 +279,40 @@ function drawMinimap() {
   const h = c.height;
   mmCtx.clearRect(0, 0, w, h);
 
-  // Grass
-  mmCtx.fillStyle = '#c8e6a8';
+  // Real-world U-Block DLF Phase 3 GPS radar centered around the player!
+  mmCtx.fillStyle = '#ddd7c9';
   mmCtx.fillRect(0, 0, w, h);
 
-  const mapTo = (val) => ((val + 50) / 100) * w;
+  const pxWorld = world.player.position.x;
+  const pzWorld = world.player.position.z;
+  const span = 120; // radar window in world units
+  const mapToX = (vx) => ((vx - pxWorld + span / 2) / span) * w;
+  const mapToZ = (vz) => ((vz - pzWorld + span / 2) / span) * h;
 
-  // Optional real U-Block outer roads rendered subtly on minimap
+  // Draw real OSM U-Block buildings
+  if (world.osmMap?.buildings) {
+    mmCtx.fillStyle = '#b9b2a3';
+    for (const [bx, bz, bw, bd] of world.osmMap.buildings) {
+      const rx = mapToX(bx - bw / 2);
+      const rz = mapToZ(bz - bd / 2);
+      const rw = (bw / span) * w;
+      const rd = (bd / span) * h;
+      if (rx + rw < 0 || rx > w || rz + rd < 0 || rz > h) continue;
+      mmCtx.fillRect(rx, rz, Math.max(2, rw), Math.max(2, rd));
+    }
+  }
+
+  // Draw ALL 128 real OSM U-Block lanes
   if (world.osmMap?.roads) {
-    mmCtx.strokeStyle = 'rgba(71, 85, 105, 0.35)';
-    mmCtx.lineWidth = 1.2;
     for (const r of world.osmMap.roads) {
       const pts = r.pts || [];
       if (pts.length < 2) continue;
+      mmCtx.strokeStyle = (r.w || 3) >= 5 ? '#334155' : '#475569';
+      mmCtx.lineWidth = (r.w || 3) >= 5 ? 3.2 : 1.8;
       mmCtx.beginPath();
       pts.forEach(([rx, rz], idx) => {
-        const mx = mapTo(rx);
-        const mz = mapTo(rz);
+        const mx = mapToX(rx);
+        const mz = mapToZ(rz);
         if (idx === 0) mmCtx.moveTo(mx, mz);
         else mmCtx.lineTo(mx, mz);
       });
@@ -303,26 +320,18 @@ function drawMinimap() {
     }
   }
 
-  // Main Roads + Outer Ring Road
-  mmCtx.fillStyle = '#475569';
-  mmCtx.fillRect(0, mapTo(-5), w, mapTo(5) - mapTo(-5));
-  mmCtx.fillRect(mapTo(-5), 0, mapTo(5) - mapTo(-5), h);
-  mmCtx.strokeStyle = '#475569';
-  mmCtx.lineWidth = 5;
-  mmCtx.strokeRect(mapTo(-42), mapTo(-42), mapTo(42) - mapTo(-42), mapTo(42) - mapTo(-42));
-
   // Roaming Cows (tiny white dots)
   mmCtx.fillStyle = '#fef3c7';
   for (const cow of world.cows || []) {
     mmCtx.beginPath();
-    mmCtx.arc(mapTo(cow.position.x), mapTo(cow.position.z), 2.1, 0, Math.PI * 2);
+    mmCtx.arc(mapToX(cow.position.x), mapToZ(cow.position.z), 2.1, 0, Math.PI * 2);
     mmCtx.fill();
   }
 
   // Active Street Fight blip (red!)
   if (world.fighters?.visible) {
     mmCtx.beginPath();
-    mmCtx.arc(mapTo(world.fighters.position.x), mapTo(world.fighters.position.z), 5.5, 0, Math.PI * 2);
+    mmCtx.arc(mapToX(world.fighters.position.x), mapToZ(world.fighters.position.z), 5.5, 0, Math.PI * 2);
     mmCtx.fillStyle = '#ef4444';
     mmCtx.fill();
     mmCtx.strokeStyle = '#fff';
@@ -335,8 +344,9 @@ function drawMinimap() {
 
   // Locations
   for (const loc of LOCATIONS) {
-    const mx = mapTo(loc.pos.x);
-    const mz = mapTo(loc.pos.z);
+    const mx = mapToX(loc.pos.x);
+    const mz = mapToZ(loc.pos.z);
+    if (mx < -6 || mx > w + 6 || mz < -6 || mz > h + 6) continue;
     const isTarget = loc.id === targetId;
     mmCtx.beginPath();
     mmCtx.arc(mx, mz, isTarget ? 6 : 4, 0, Math.PI * 2);
@@ -346,7 +356,7 @@ function drawMinimap() {
         ? '#ea580c'
         : loc.kind === 'police'
           ? '#2563eb'
-          : '#334155';
+          : '#0f766e';
     mmCtx.fill();
     if (isTarget) {
       mmCtx.strokeStyle = '#ffffff';
@@ -357,9 +367,9 @@ function drawMinimap() {
 
   // Royale storm ring on minimap
   if (royale.active) {
-    const cx = mapTo(royale.stormCenter.x);
-    const cz = mapTo(royale.stormCenter.z);
-    const sr = (royale.stormRadius / 100) * w;
+    const cx = mapToX(royale.stormCenter.x);
+    const cz = mapToZ(royale.stormCenter.z);
+    const sr = (royale.stormRadius / span) * w;
     mmCtx.beginPath();
     mmCtx.arc(cx, cz, sr, 0, Math.PI * 2);
     mmCtx.strokeStyle = '#0ea5e9';
@@ -367,11 +377,9 @@ function drawMinimap() {
     mmCtx.stroke();
   }
 
-  // Player dot
-  const px = mapTo(world.player.position.x);
-  const pz = mapTo(world.player.position.z);
+  // Player dot centered in radar
   mmCtx.beginPath();
-  mmCtx.arc(px, pz, 5, 0, Math.PI * 2);
+  mmCtx.arc(w / 2, h / 2, 5, 0, Math.PI * 2);
   mmCtx.fillStyle = '#0d9488';
   mmCtx.fill();
   mmCtx.strokeStyle = '#ffffff';
@@ -385,7 +393,15 @@ function setHudPromptsHidden(hidden) {
 
 function openDialog(loc) {
   let data;
-  if (loc.kind === 'ped') {
+  if (loc.kind === 'osm_building') {
+    data = {
+      badge: loc.badge,
+      title: loc.name,
+      voice: loc.npc.voice || 'uncle',
+      greeting: loc.greeting,
+      options: loc.options,
+    };
+  } else if (loc.kind === 'ped') {
     const pVoice = loc.npc.voice || 'male';
     const isFemale = pVoice === 'female' || pVoice === 'aunty';
     data = {
