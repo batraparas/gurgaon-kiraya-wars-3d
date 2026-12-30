@@ -99,6 +99,45 @@ function getBuildingWindowMat() {
   return _sharedWinMat;
 }
 
+function getBuildingFacadeTexture() {
+  const c = document.createElement('canvas');
+  c.width = 128;
+  c.height = 128;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#f3eee4';
+  ctx.fillRect(0, 0, 128, 128);
+  // Subtle stucco noise
+  for (let i = 0; i < 600; i++) {
+    ctx.fillStyle = i % 2 === 0 ? 'rgba(0,0,0,0.04)' : 'rgba(255,255,255,0.06)';
+    ctx.fillRect((i * 53) % 128, (i * 97) % 128, 2, 2);
+  }
+  // Crisp realistic apartment floor bands & windows!
+  for (let y = 14; y < 118; y += 26) {
+    ctx.fillStyle = 'rgba(0,0,0,0.08)';
+    ctx.fillRect(0, y + 18, 128, 3);
+    for (let x = 10; x < 118; x += 28) {
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(x, y, 16, 13);
+      ctx.fillStyle = '#60a5fa';
+      ctx.fillRect(x + 2, y + 2, 12, 9);
+    }
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  return tex;
+}
+
+function pointToSegmentDist(px, pz, x1, z1, x2, z2) {
+  const dx = x2 - x1;
+  const dz = z2 - z1;
+  const lenSq = dx * dx + dz * dz;
+  if (lenSq < 0.0001) return Math.hypot(px - x1, pz - z1);
+  const t = Math.max(0, Math.min(1, ((px - x1) * dx + (pz - z1) * dz) / lenSq));
+  return Math.hypot(px - (x1 + t * dx), pz - (z1 + t * dz));
+}
+
 function makeSkyDomeTexture() {
   const c = document.createElement('canvas');
   c.width = 16;
@@ -470,6 +509,7 @@ function makeBuildingMesh(loc) {
     police: '#1e40af',
     gym: '#7f1d1d',
     gate: '#4c1d95',
+    theka: '#1e3a8a',
   };
   const signTex = makeSignTexture(loc.signText || loc.name, loc.signSub || '', signBgMap[loc.kind] || '#0f766e', '#ffffff', '#fcd34d');
   const signMat = new THREE.MeshStandardMaterial({ map: signTex, roughness: 0.5 });
@@ -592,6 +632,16 @@ function makeBuildingMesh(loc) {
     board.position.set(0, Math.min(h - 0.9, 4.1), d / 2 + 0.22);
     g.add(board);
 
+    if (loc.kind === 'theka') {
+      // Iconic glowing Gurgaon L1 Theka neon bar above awning
+      const neon = new THREE.Mesh(
+        new THREE.BoxGeometry(w * 0.85, 0.34, 0.25),
+        new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xf59e0b, emissiveIntensity: 1.4 })
+      );
+      neon.position.set(0, h + 0.55, d / 2 + 0.15);
+      g.add(neon);
+    }
+
     if (loc.kind === 'police') {
       const redLight = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.5, 0.5), new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xef4444, emissiveIntensity: 1.5 }));
       redLight.position.set(-0.6, h + 0.65, d / 2 - 0.6);
@@ -641,7 +691,7 @@ export class GurgaonWorld3D {
 
     this.camera = new THREE.PerspectiveCamera(54, window.innerWidth / window.innerHeight, 0.5, 220);
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     this.renderer.setSize(window.innerWidth, window.innerHeight);
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -1162,26 +1212,49 @@ export class GurgaonWorld3D {
         }
       }
 
-      // Render ALL real U-Block buildings (skipping only spots overlapping the 10 core landmark shops or spawn!)
-      const bldgs = (map.buildings || []).filter(([x, z, w, d]) => {
-        if (Math.abs(x) > 130 || Math.abs(z) > 130) return false;
-        if (Math.hypot(x, z - 2) < 5.5) return false; // keep spawn clear
-        for (const loc of this.locations) {
-          const padX = (w + loc.size.w) / 2 + 2.2;
-          const padZ = (d + loc.size.d) / 2 + 2.2;
-          if (Math.abs(x - loc.pos.x) < padX && Math.abs(z - loc.pos.z) < padZ) return false;
+      // Collect all road segments so we guarantee ZERO buildings ever cover ANY road!
+      const roadSegs = [];
+      for (const r of map.roads || []) {
+        const pts = r.pts || [];
+        const rw = Math.max(3.4, r.w || 4.0);
+        for (let i = 0; i < pts.length - 1; i++) {
+          const [x1, z1] = pts[i];
+          const [x2, z2] = pts[i + 1];
+          roadSegs.push([x1, z1, x2, z2, rw / 2]);
         }
-        return true;
-      });
+      }
+
+      const touchesAnyRoad = (cx, cz, hw, hd) => {
+        const pad = 1.6 + Math.max(hw, hd) * 0.55;
+        for (const [x1, z1, x2, z2, halfW] of roadSegs) {
+          if (pointToSegmentDist(cx, cz, x1, z1, x2, z2) < halfW + pad) return true;
+        }
+        return false;
+      };
+
+      // Render ONLY real U-Block buildings strictly CLEAR of ALL roads & landmark shops!
+      const bldgs = (map.buildings || [])
+        .map(([x, z, w, d, h]) => [x, z, Number((w * 0.82).toFixed(1)), Number((d * 0.82).toFixed(1)), h])
+        .filter(([x, z, w, d]) => {
+          if (Math.abs(x) > 128 || Math.abs(z) > 128) return false;
+          if (Math.hypot(x, z - 2) < 9.5) return false; // keep spawn plaza wide open
+          if (touchesAnyRoad(x, z, w / 2, d / 2)) return false; // ZERO buildings on roads!
+          for (const loc of this.locations) {
+            const padX = (w + loc.size.w) / 2 + 2.6;
+            const padZ = (d + loc.size.d) / 2 + 2.6;
+            if (Math.abs(x - loc.pos.x) < padX && Math.abs(z - loc.pos.z) < padZ) return false;
+          }
+          return true;
+        });
       if (bldgs.length > 0) {
         const geo = new THREE.BoxGeometry(1, 1, 1);
         const mat = new THREE.MeshStandardMaterial({
           color: 0xffffff,
-          map: getPlasterTexture(),
-          roughness: 0.86,
+          map: getBuildingFacadeTexture(),
+          roughness: 0.78,
         });
         const inst = new THREE.InstancedMesh(geo, mat, bldgs.length);
-        inst.receiveShadow = true;
+        inst.receiveShadow = false;
         const dummy = new THREE.Object3D();
         const palette = [0xe7dccb, 0xd8d3c8, 0xcfd8dc, 0xe8d5c4, 0xdbeafe, 0xf3e5d8, 0xcbd5e1];
         const col = new THREE.Color();

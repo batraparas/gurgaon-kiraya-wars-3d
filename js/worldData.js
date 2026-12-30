@@ -245,6 +245,70 @@ export const LOCATIONS = [
     markerIcon: '🚧',
     interactPos: { x: 0, z: -18 },
   },
+  {
+    id: 'ramesh_golgappe',
+    name: 'Ramesh Golgappe Thela',
+    shortName: 'Golgappe',
+    kind: 'momo_thela',
+    pos: { x: -4, z: 12 },
+    size: { w: 4.2, d: 2.4, h: 3.5 },
+    facing: Math.PI,
+    color: '#ea580c',
+    accent: '#fde047',
+    signText: 'RAMESH GOLGAPPE',
+    signSub: '₹30 • Teekha / Meetha',
+    npc: { id: 'ramesh', name: 'Ramesh Bhaiya', role: 'Pani Puri King', voice: 'male', shirt: '#f97316', skin: '#d9a066', mustache: true },
+    markerIcon: '🥟',
+    interactPos: { x: -4, z: 8.5 },
+  },
+  {
+    id: 'gupta_chaat',
+    name: 'U-Block Chaat Corner',
+    shortName: 'Chaat Corner',
+    kind: 'chai_thela',
+    pos: { x: 5, z: 13 },
+    size: { w: 4.4, d: 2.4, h: 3.5 },
+    facing: Math.PI,
+    color: '#b45309',
+    accent: '#fcd34d',
+    signText: 'U-BLOCK CHAAT CORNER',
+    signSub: 'Aloo Tikki • Papdi Chaat',
+    npc: { id: 'mohan_chaat', name: 'Mohan Uncle', role: 'Chaat Master', voice: 'uncle', shirt: '#eab308', skin: '#d9a066', mustache: true },
+    markerIcon: '🍛',
+    interactPos: { x: 5, z: 9.5 },
+  },
+  {
+    id: 'ublock_theka',
+    name: 'U-Block Theka (L1)',
+    shortName: 'U-Block Theka',
+    kind: 'theka',
+    pos: { x: -22, z: -24 },
+    size: { w: 8.0, d: 5.5, h: 5.2 },
+    facing: 0,
+    color: '#1e3a8a',
+    accent: '#facc15',
+    signText: 'GURGAON THEKA (L1)',
+    signSub: 'Wine & Beer • Rate Fixed',
+    npc: { id: 'theka_bhai', name: 'Sonu Bhaiya', role: 'L1 Counter', voice: 'male', shirt: '#1d4ed8', skin: '#d9a066', shades: true },
+    markerIcon: '🍺',
+    interactPos: { x: -22, z: -19 },
+  },
+  {
+    id: 'cyberhub_theka',
+    name: 'CyberHub Discovery Theka',
+    shortName: 'Discovery Theka',
+    kind: 'theka',
+    pos: { x: 24, z: -26 },
+    size: { w: 8.4, d: 5.8, h: 5.4 },
+    facing: 0,
+    color: '#0f172a',
+    accent: '#f59e0b',
+    signText: 'DISCOVERY THEKA',
+    signSub: 'Friday Queue Open',
+    npc: { id: 'disc_uncle', name: 'Baldev Ji', role: 'Wine Shop', voice: 'uncle', shirt: '#f59e0b', skin: '#d9a066', mustache: true },
+    markerIcon: '🍾',
+    interactPos: { x: 24, z: -21 },
+  },
 ];
 
 export const INITIAL_STATS = {
@@ -642,6 +706,54 @@ export const INTERACTIONS = {
           effects: { saboot: 12, sanity: -8 },
           reply: 'Aunty ji chappal uthati usse pehle hi viral notice ki photo click ho gayi!',
         },
+      ],
+    },
+
+    ramesh_golgappe: {
+      title: 'Ramesh Golgappe Thela',
+      speaker: 'Ramesh Bhaiya',
+      badge: 'Street Vendor',
+      voice: 'male',
+      greeting: 'Teekha paani ya meetha? Sukhi puri free hai bhai!',
+      options: [
+        { icon: '🥟', text: '₹30 Golgappe khao', playerLine: 'Bhaiya ekstra teekha aur ek sukhi puri!', effects: { cash: -30, sanity: 14 }, reply: 'Waah bhai, Gurgaon tension khatam!' },
+        { icon: '👂', text: 'Gali gossip suno', playerLine: 'Sharma Ji ke baare mein kuch pata hai?', effects: { saboot: 8, sanity: 4 }, reply: 'Sab builder unke dost hain, video bana ke rakho!' },
+      ],
+    },
+
+    gupta_chaat: {
+      title: 'U-Block Chaat Corner',
+      speaker: 'Mohan Uncle',
+      badge: 'Street Vendor',
+      voice: 'uncle',
+      greeting: 'Kurkuri Aloo Tikki garam hai beta — dahi extra daal doon?',
+      options: [
+        { icon: '🍛', text: '₹60 Aloo Tikki lo', playerLine: 'Uncle full chutney aur dahi extra!', effects: { cash: -60, sanity: 18 }, reply: 'Jeete raho beta, office stress bhool jao!' },
+        { icon: '📸', text: 'Vendor se tip lo', playerLine: 'Kaunse floor pe paani sahi aata hai?', effects: { saboot: 6 }, reply: 'Ground floor mat lena, baarish mein pool banta hai!' },
+      ],
+    },
+
+    ublock_theka: {
+      title: 'U-Block Theka (L1)',
+      speaker: 'Sonu Bhaiya',
+      badge: 'Gurgaon Landmark',
+      voice: 'male',
+      greeting: 'Rate fixed hai bhai — bargaining sirf Sharma Ji ke office mein!',
+      options: [
+        { icon: '🥤', text: 'Cold drink / Soda lo', playerLine: 'Bhaiya bas chilled soda de do garmi bahut hai!', effects: { cash: -60, sanity: 12 }, reply: 'Le jao bhai, tension kam karo!' },
+        { icon: '🗣️', text: 'Friday queue gossip', playerLine: 'Itni line kyun lagi hai aaj?', effects: { sanity: 6, saboot: 5 }, reply: 'CyberHub wale bhi sasta lene yahin aate hain!' },
+      ],
+    },
+
+    cyberhub_theka: {
+      title: 'CyberHub Discovery Theka',
+      speaker: 'Baldev Ji',
+      badge: 'Gurgaon Classic',
+      voice: 'uncle',
+      greeting: 'Haan beta, Friday shaam hai — bina ID kuch nahi milega!',
+      options: [
+        { icon: '😎', text: 'Corporate banter', playerLine: 'Uncle appraisals ke baad sab yahin aate hain!', effects: { sanity: 10 }, reply: 'Sahi kaha, 90% DLF yahin milta hai!' },
+        { icon: '💬', text: 'Local news poochho', playerLine: 'Bittu Seth aaye the kya aaj?', effects: { saboot: 10 }, reply: 'Haan, Sharma Ji ke saath ek hi gaadi mein gaye!' },
       ],
     },
 
@@ -1091,6 +1203,51 @@ export const INTERACTIONS = {
           effects: { cash: 10000, heat: 20, rating: -12 },
           reply: 'Software cousins bol ke ghusa diya, par raat ko speaker bajte hi 112 aayegi!',
         },
+      ],
+    },
+
+    ramesh_golgappe: {
+      title: 'Ramesh Golgappe Thela',
+      speaker: 'Ramesh Bhaiya',
+      badge: 'Street Vendor',
+      voice: 'male',
+      greeting: 'Sharma Ji aaj bade khush ho — nayi deal phansi kya?',
+      options: [
+        { icon: '🥟', text: 'Chhotu-bhai ko treat', playerLine: 'Ek plate teekha laga de Ramesh!', effects: { cash: -30, rating: 6 }, reply: 'U-Block ke king ho Sharma Ji!' },
+        { icon: '🕵️', text: 'Tenant khabar lo', playerLine: 'Koi naya fresher aaya kya?', effects: { contacts: 8 }, reply: 'Haan, U-8 mein flat dhoondh raha hai!' },
+      ],
+    },
+
+    gupta_chaat: {
+      title: 'U-Block Chaat Corner',
+      speaker: 'Mohan Uncle',
+      badge: 'Street Vendor',
+      voice: 'uncle',
+      greeting: 'Aao Sharma Ji, Aloo Tikki taiyaar hai — brokerage se treat?',
+      options: [
+        { icon: '🍛', text: 'Sabko tikki khilao', playerLine: 'Sabko ek-ek plate de do!', effects: { cash: -120, rating: 12, heat: -5 }, reply: 'Aaj izzat double ho gayi!' },
+      ],
+    },
+
+    ublock_theka: {
+      title: 'U-Block Theka (L1)',
+      speaker: 'Sonu Bhaiya',
+      badge: 'Gurgaon Landmark',
+      voice: 'male',
+      greeting: 'Bolo Sharma Ji, Bittu Seth bula rahe hain kya?',
+      options: [
+        { icon: '🤝', text: 'Setting check karo', playerLine: 'Sab smooth chal raha hai na bhai?', effects: { contacts: 10 }, reply: 'Full bhaichara hai Sharma Ji!' },
+      ],
+    },
+
+    cyberhub_theka: {
+      title: 'CyberHub Discovery Theka',
+      speaker: 'Baldev Ji',
+      badge: 'Gurgaon Classic',
+      voice: 'uncle',
+      greeting: 'Aao Sharma Ji! Friday ki bheed dekho!',
+      options: [
+        { icon: '😎', text: 'Bittu Seth se milo', playerLine: 'Bittu bhai ko bol dena payment aa gayi!', effects: { cash: 2500, contacts: 8 }, reply: 'Pakka keh dunga!' },
       ],
     },
 
